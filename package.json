@@ -1,14 +1,38 @@
 {
-  "name": "jfs-home-mode",
+  "name": "admin-template-v2",
+  "version": "0.0.1",
   "private": true,
-  "packageManager": "yarn@1.22.22",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "start": "yarn workspaces run start",
-    "build": "yarn workspaces run build",
-    "lint": "yarn workspaces run lint"
+    "start": "run-p start:*",
+    "start:admin": "yarn workspace admin start",
+    "start:server": "yarn workspace server start",
+    "build": "run-s build:server build:client build:admin",
+    "build:admin": "yarn workspace admin build",
+    "build:client": "yarn workspace @dimensional-innovations/admin-template-client build",
+    "build:server": "yarn workspace server build",
+    "lint": "run-s lint:admin lint:client lint:server",
+    "lint:admin": "yarn workspace admin lint",
+    "lint:client": "yarn workspace @dimensional-innovations/admin-template-client lint",
+    "lint:server": "yarn workspace server lint",
+    "test": "run-s test:admin test:client test:server",
+    "test:admin": "yarn workspace admin test",
+    "test:client": "yarn workspace @dimensional-innovations/admin-template-client test",
+    "test:server": "yarn workspace server test",
+
+    "command": "yarn workspace server command",
+    "migration:generate": "yarn workspace server migration:generate",
+    "migration:create": "yarn workspace server migration:create",
+    "migration:up": "yarn workspace server migration:up",
+    "migration:down": "yarn workspace server migration:down",
+    "migration:show": "yarn workspace server migration:show",
+
+    "client:generate": "yarn workspace @dimensional-innovations/admin-template-client api:generate & yarn build:client"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5"
   }
 }

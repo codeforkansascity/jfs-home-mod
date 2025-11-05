@@ -1,0 +1,116 @@
+
+variables:
+  DOCKER_HOST: tcp://docker:2376
+  DOCKER_TLS_CERTDIR: "/certs"
+  IMAGE_TAG_COMMIT: $CI_COMMIT_SHA
+  IMAGE_TAG_BUILD: $CI_COMMIT_SHA-build
+  IMAGE_TAG_LATEST: latest
+
+build:
+  stage: build
+  image: node:20
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG'
+  before_script:
+    - npm config set @dimensional-innovations:registry https://gitlab.com/api/v4/packages/npm/
+    - npm config set //gitlab.com/api/v4/packages/npm/:_authToken $CI_JOB_TOKEN
+    - npm config set //gitlab.com/api/v4/projects/:_authToken $CI_JOB_TOKEN
+    - yarn install --frozen-lockfile
+  script:
+    - yarn build
+  artifacts:
+    paths:
+      - apps/server/dist/**/*
+      - apps/server/public/**/*
+      - packages/**/dist/**/*
+  cache:
+    paths:
+      - node_modules/**/*
+      - apps/**/node_modules/**/*
+      - packages/**/node_modules/**/*
+
+build_lint:
+  stage: build
+  image: node:20
+  needs:
+    - build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - yarn lint
+  cache:
+    paths:
+      - node_modules/**/*
+
+build_docker:
+  stage: build
+  needs:
+    - build
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG'
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker build --build-arg GITLAB_TOKEN=$CI_JOB_TOKEN --tag $CI_REGISTRY_IMAGE:$IMAGE_TAG_COMMIT .
+    - docker push $CI_REGISTRY_IMAGE:$IMAGE_TAG_COMMIT
+  cache: []
+
+build_docker_latest:
+  stage: build
+  needs:
+    - build_docker
+  image: docker:24
+  services:
+    - docker:24-dind
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker pull $CI_REGISTRY_IMAGE:$IMAGE_TAG_COMMIT
+    - docker tag $CI_REGISTRY_IMAGE:$IMAGE_TAG_COMMIT $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+    - docker tag $CI_REGISTRY_IMAGE:$IMAGE_TAG_COMMIT $CI_REGISTRY_IMAGE:$IMAGE_TAG_LATEST
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+    - docker push $CI_REGISTRY_IMAGE:$IMAGE_TAG_LATEST
+  cache: []
+
+deploy_heroku:
+  stage: deploy
+  image: docker:24
+  services:
+    - docker:24-dind
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker login --username=_ --password=$HEROKU_API_KEY registry.heroku.com
+  script:
+    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG registry.heroku.com/$HEROKU_APP/web:latest
+    - docker push registry.heroku.com/$HEROKU_APP/web:latest
+    - docker run --rm -e HEROKU_API_KEY=$HEROKU_API_KEY wingrunr21/alpine-heroku-cli container:release web --app $HEROKU_APP
+  cache: []
+
+deploy_client_package:
+  stage: deploy
+  image: node:20
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  before_script:
+    - |
+      {
+        echo '@${CI_PROJECT_ROOT_NAMESPACE}:registry=${CI_SERVER_PROTOCOL}://${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/'
+        echo '//${CI_SERVER_HOST}/api/v4/packages/npm/:_authToken=${CI_JOB_TOKEN}'
+        echo '//${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}'
+      } >> .npmrc
+  script:
+    - git config --global user.email "ci-cd@dimin.com"
+    - git config --global user.name "CI / CD"
+    - cd ./packages/atlas9-cms-client
+    - yarn version --no-git-tag-version --new-version $CI_COMMIT_TAG --force --allow-same-version
+    - npm publish

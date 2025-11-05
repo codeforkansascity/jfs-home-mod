@@ -1,0 +1,8 @@
+// If you want to override variables do it here
+@import "variables";
+
+// Import styles
+@import "@coreui/coreui/scss/coreui";
+
+// Custom styles for this theme
+@import "theme";

@@ -1,0 +1,52 @@
+version: '3.7'
+
+services:
+  db:
+    restart: always
+    image: postgres
+    shm_size: 1g
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d postgres" ]
+      timeout: 45s
+      interval: 10s
+      retries: 10
+    ports:
+      - 5432:5432
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: SuperSecretP@ssw0rd!
+      POSTGRES_DB: postgres
+      PGPORT: 5432
+  # localstack:
+  #   image: localstack/localstack:0.14.5
+  #   ports:
+  #     - 4566:4566
+  #   environment:
+  #     - AWS_REGION=us-west-2
+  #     - AWS_ACCESS_KEY_ID=default
+  #     - AWS_SECRET_ACCESS_KEY=default
+  #     - AWS_DEFAULT_REGION=us-west-2
+  #     - EDGE_PORT=4566
+  #     - SERVICES=s3
+  #     - DEBUG=1
+  #     - DATA_DIR=/tmp/localstack/data
+  #   volumes:
+  #     - localstack_data:/var/lib/localstack
+  #     - "/var/run/docker.sock:/var/run/docker.sock"
+  # cache:
+  #   image: redis:7.2.0
+  #   ports:
+  #     - 6379:6379
+  # mailhog:
+  #   image: mailhog/mailhog
+  #   ports:
+  #     - 1025:1025 # smtp server
+  #     - 8025:8025 # web ui
+
+volumes:
+  # localstack_data:
+  db_data:
+

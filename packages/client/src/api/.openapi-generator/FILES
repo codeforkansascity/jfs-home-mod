@@ -1,0 +1,17 @@
+api.ts
+base.ts
+common.ts
+configuration.ts
+docs/AuthApi.md
+docs/CreateRoleDto.md
+docs/CreateUserDto.md
+docs/LoginResponseDto.md
+docs/LoginWithPasswordDto.md
+docs/RoleDto.md
+docs/RoleIdDto.md
+docs/RoleListDto.md
+docs/UpdateRoleDto.md
+docs/UpdateUserDto.md
+docs/UserDto.md
+docs/UserListDto.md
+index.ts

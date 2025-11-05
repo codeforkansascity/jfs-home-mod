@@ -1,0 +1,22 @@
+import { CommandFactory } from "nest-commander";
+import { AppModule } from "./app";
+import { WinstonModule, utilities } from "nest-winston";
+import * as winston from "winston";
+
+async function bootstrap() {
+  await CommandFactory.run(AppModule, WinstonModule.createLogger({
+    transports: new winston.transports.Console({
+      format: winston.format.combine(
+        winston.format.timestamp(),
+        winston.format.ms(),
+        utilities.format.nestLike('app', {
+          colors: true,
+          prettyPrint: true,
+        }),
+      ),
+    }),
+    level: process.env.LOG_LEVEL || 'debug',
+  }));
+}
+
+bootstrap();
