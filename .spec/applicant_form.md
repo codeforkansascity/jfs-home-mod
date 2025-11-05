@@ -2,20 +2,27 @@
 
 ## Project Context
 
-This development plan outlines the implementation of a complete application collection system for the Home Modification Coalition of KC. The system will collect applicant information through a multi-step form and route applications to appropriate partner organizations based on criteria.
+This development plan outlines the implementation of a complete application collection system for the Home Modification Coalition of KC. The system will collect applicant information through a public-facing form and route applications to appropriate partner organizations based on criteria.
 
-### Current State (main branch)
+### Current State (v2 branch)
 
-The application currently has:
-- **Frontend**: Vue 3 + PrimeVue UI components
-- **Existing Form**: `ApplicantForm.vue` with basic contact and household information
-- **Result Page**: `ApplicationResult.vue` showing matched organizations
-- **Partner Organizations**: Habitat for Humanity, HopeBuilders, Jewish Family Services of KC
-- **Architecture**: Frontend-only application (no backend yet)
+The application is a **monorepo** with:
+- **Backend**: NestJS with TypeORM, PostgreSQL, JWT authentication (apps/server)
+- **Frontend**: Vue 3 + CoreUI admin interface (apps/admin)
+- **Client Package**: Auto-generated TypeScript API client from OpenAPI/Swagger (packages/client)
+- **Monorepo**: Yarn workspaces with multiple apps and packages
+- **Existing Modules**: AuthModule (users, roles, permissions), StorageModule (media handling)
+- **Database**: PostgreSQL via docker-compose with TypeORM migrations
 
-### Existing Form Fields in ApplicantForm.vue
+**What needs to be added:**
+- Public-facing applicant form views in the admin app
+- Backend modules for applications and organizations
+- Organization matching logic
+- Email notifications (optional for later phases)
 
-The current form collects:
+### Target Form Fields (from original requirements)
+
+The form should collect:
 - **Contact Information**: First name, last name, phone, email
 - **Repair Description**: Textarea for needed repairs/modifications
 - **Household Information**:
@@ -25,138 +32,184 @@ The current form collects:
   - Household members (name, DOB)
 - **Address**: Street, line 2, city, state, zip
 
+### Partner Organizations
+
+Initial organizations to support:
+- Habitat for Humanity
+- HopeBuilders
+- Jewish Family Services of KC
+
 ## Development Goals
 
-1. **Maintain Form Fields**: Keep all existing fields in `ApplicantForm.vue`
-2. **Add Backend Infrastructure**: Create NestJS backend for data persistence
-3. **Implement Organization Matching**: Logic to route applications to appropriate organizations
-4. **Admin Interface**: Allow organizations to view and manage applications
-5. **Email Notifications**: Notify organizations of new applications
-6. **Data Export**: Allow organizations to export application data
+1. **Add Public Views**: Create ApplicantForm and ApplicationResult public views in admin app
+2. **Backend Infrastructure**: Create applications and organizations modules in server
+3. **Organization Matching**: Logic to route applications to appropriate organizations
+4. **Admin Interface**: Allow staff to view and manage applications
+5. **Data Export**: Allow admins to export application data
+6. **Email Notifications**: (Optional/Future) Notify organizations of new applications
 
 ## Architecture Overview
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                      Frontend (Vue 3)                       │
-│  ┌──────────────────┐           ┌──────────────────┐       │
-│  │ ApplicantForm.vue│──Submit──>│ApplicationResult │       │
-│  │  (Public)        │           │    (Public)      │       │
-│  └──────────────────┘           └──────────────────┘       │
-│                                                              │
-│  ┌──────────────────────────────────────────────────┐      │
-│  │         Admin Views (Protected)                  │      │
-│  │  - Application List                              │      │
-│  │  - Application Detail                            │      │
-│  │  - Organization Management                       │      │
-│  └──────────────────────────────────────────────────┘      │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    Backend (NestJS)                         │
-│  ┌──────────────────┐  ┌──────────────────┐               │
-│  │  Applications    │  │  Organizations   │               │
-│  │  Module          │  │  Module          │               │
-│  └──────────────────┘  └──────────────────┘               │
-│                                                              │
-│  ┌──────────────────┐  ┌──────────────────┐               │
-│  │  Matching        │  │  Notifications   │               │
-│  │  Service         │  │  Service         │               │
-│  └──────────────────┘  └──────────────────┘               │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    Database (PostgreSQL)                    │
-│  - applications                                              │
-│  - household_members                                         │
-│  - organizations                                             │
-│  - application_organizations (matching junction)            │
-│  - users (for admin access)                                 │
-└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                Admin App (Vue 3 + CoreUI)                       │
+│  ┌──────────────────────────────────────────────────────┐      │
+│  │            Public Views (No Auth)                    │      │
+│  │  ┌──────────────────┐      ┌──────────────────┐     │      │
+│  │  │ ApplicantForm.vue│─────>│ApplicationResult │     │      │
+│  │  │  (route: /apply) │Submit│  (route: /apply/ │     │      │
+│  │  │                  │      │    :id/results)  │     │      │
+│  │  └──────────────────┘      └──────────────────┘     │      │
+│  └──────────────────────────────────────────────────────┘      │
+│                                                                  │
+│  ┌──────────────────────────────────────────────────────┐      │
+│  │         Admin Views (Protected by JWT)               │      │
+│  │  - ApplicationList.vue (view all applications)       │      │
+│  │  - ApplicationDetail.vue (view single application)   │      │
+│  │  - OrganizationList.vue (manage organizations)       │      │
+│  │  - EditOrganization.vue (edit org details)           │      │
+│  └──────────────────────────────────────────────────────┘      │
+└─────────────────────────────────────────────────────────────────┘
+                               │
+                    API Client (auto-generated)
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    Server (NestJS)                              │
+│  ┌──────────────────────────────────────────────────────┐      │
+│  │  ApplicationsModule                                  │      │
+│  │  - Application entity (with household members)       │      │
+│  │  - ApplicationController (CRUD + matching)           │      │
+│  │  - ApplicationService (business logic)               │      │
+│  │  - Organization entity (matching criteria)           │      │
+│  │  - OrganizationController (CRUD)                     │      │
+│  │  - OrganizationService (business logic)              │      │
+│  │  - MatchingService (organization matching logic)     │      │
+│  └──────────────────────────────────────────────────────┘      │
+│  ┌──────────────────────────────────────────────────────┐      │
+│  │  Existing Modules                                    │      │
+│  │  - AuthModule (JWT, users, roles, permissions)       │      │
+│  │  - StorageModule (file uploads, media)               │      │
+│  │  - DatabaseModule (TypeORM config)                   │      │
+│  └──────────────────────────────────────────────────────┘      │
+└─────────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    Database (PostgreSQL)                        │
+│  New Tables:                                                     │
+│  - applications (all form data + status)                        │
+│  - household_members (linked to applications)                   │
+│  - organizations (partner organizations + matching criteria)    │
+│  - application_organizations (junction table for matches)       │
+│                                                                  │
+│  Existing Tables:                                                │
+│  - users, user_sessions, roles, permissions (auth system)       │
+│  - media (file storage tracking)                                │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-## Phase 1: Backend Foundation
+## Phase 1: Backend - Server Modules
 
-### 1.1 Setup NestJS Backend
+**Status:** Backend infrastructure already exists. This phase focuses on adding new modules.
 
-**Tasks:**
-- [ ] Create `apps/server` directory with NestJS boilerplate
-- [ ] Configure TypeORM with PostgreSQL
-- [ ] Set up base entities with common fields (id, createdAt, updatedAt)
-- [ ] Configure environment variables (DATABASE_URL, JWT_SECRET, etc.)
-- [ ] Add Docker Compose for local PostgreSQL database
+### 1.1 ~~Setup NestJS Backend~~ (COMPLETE)
 
-**Files to Create:**
-```
-apps/server/
-├── src/
-│   ├── main.ts
-│   ├── app.module.ts
-│   ├── config/
-│   │   └── app.config.ts
-│   ├── database/
-│   │   └── database.module.ts
-│   └── common/
-│       └── entities/
-│           └── base.entity.ts
-├── package.json
-└── tsconfig.json
-```
+**Already exists:**
+- ✅ `apps/server` directory with NestJS
+- ✅ TypeORM configured with PostgreSQL
+- ✅ Entity patterns established (UUID, timestamps)
+- ✅ Environment variables configured (DATABASE_URL, JWT_SECRET)
+- ✅ Docker Compose for PostgreSQL database
+- ✅ DatabaseModule with forFeature() pattern for lazy-loading entities
+- ✅ AuthModule with JWT, users, roles, permissions
+- ✅ StorageModule for file uploads
+
+**Existing patterns to follow:**
+- All entities use `@PrimaryGeneratedColumn('uuid')`, `@CreateDateColumn()`, `@UpdateDateColumn()`
+- Modules use `DatabaseModule.forFeature(Entity1, Entity2, ...)` for entity registration
+- Controllers use `@Authorize()` decorator for JWT + permission checks
+- Services follow pattern: list(), get(), create(), update(), remove(), toDto()
+- DTOs use `@ApiProperty()` for Swagger/OpenAPI documentation
 
 ### 1.2 Create Application Entity & Module
 
+**File structure to create:**
+```
+apps/server/src/applications/
+├── application.entity.ts
+├── household-member.entity.ts
+├── application.dto.ts
+├── application.service.ts
+├── application.controller.ts
+├── matching.service.ts
+├── applications.module.ts
+└── index.ts
+```
+
 **Entity Structure:**
 ```typescript
-// apps/server/src/applications/entities/application.entity.ts
+// apps/server/src/applications/application.entity.ts
+import { Entity, Column, OneToMany, ManyToMany, JoinTable, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { HouseholdMember } from './household-member.entity';
+import { Organization } from '../organizations/organization.entity';
+
 @Entity()
-export class Application extends BaseEntity {
+export class Application {
+  @PrimaryGeneratedColumn('uuid')
+  public id: string;
+
+  @CreateDateColumn()
+  public createdAt: Date;
+
+  @UpdateDateColumn()
+  public updatedAt: Date;
+
   // Contact Information
   @Column()
-  firstName: string;
+  public firstName: string;
 
   @Column()
-  lastName: string;
+  public lastName: string;
 
   @Column()
-  phone: string;
+  public phone: string;
 
   @Column()
-  email: string;
+  public email: string;
 
   // Repair Description
   @Column('text')
-  repairDescription: string;
+  public repairDescription: string;
 
   // Household Information
   @Column()
-  homeOwnership: 'rent' | 'own';
+  public homeOwnership: 'rent' | 'own';
 
   @Column('decimal', { precision: 10, scale: 2 })
-  annualIncome: number;
+  public annualIncome: number;
 
   @Column('int')
-  householdCount: number;
+  public householdCount: number;
 
   @OneToMany(() => HouseholdMember, member => member.application, { cascade: true })
-  householdMembers: HouseholdMember[];
+  public householdMembers: HouseholdMember[];
 
-  // Address (embedded)
+  // Address
   @Column()
-  street: string;
+  public street: string;
 
   @Column({ nullable: true })
-  addressLine2: string;
+  public addressLine2: string;
 
   @Column()
-  city: string;
+  public city: string;
 
   @Column()
-  state: string;
+  public state: string;
 
   @Column()
-  zip: string;
+  public zip: string;
 
   // Application Status
   @Column({
@@ -164,114 +217,215 @@ export class Application extends BaseEntity {
     enum: ['submitted', 'under_review', 'matched', 'contacted', 'completed'],
     default: 'submitted'
   })
-  status: string;
+  public status: string;
 
   // Organization Matches
   @ManyToMany(() => Organization, organization => organization.applications)
   @JoinTable({ name: 'application_organizations' })
-  organizations: Organization[];
+  public organizations: Organization[];
 
   // Tracking
   @Column({ type: 'timestamp', nullable: true })
-  submittedAt: Date;
+  public submittedAt: Date;
 
   @Column({ nullable: true })
-  submittedIp: string;
+  public submittedIp: string;
 }
 
-// apps/server/src/applications/entities/household-member.entity.ts
+// apps/server/src/applications/household-member.entity.ts
+import { Entity, Column, ManyToOne, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Application } from './application.entity';
+
 @Entity()
-export class HouseholdMember extends BaseEntity {
+export class HouseholdMember {
+  @PrimaryGeneratedColumn('uuid')
+  public id: string;
+
+  @CreateDateColumn()
+  public createdAt: Date;
+
+  @UpdateDateColumn()
+  public updatedAt: Date;
+
   @Column()
-  name: string;
+  public name: string;
 
   @Column({ type: 'date' })
-  dateOfBirth: Date;
+  public dateOfBirth: Date;
 
   @ManyToOne(() => Application, application => application.householdMembers, { onDelete: 'CASCADE' })
-  application: Application;
+  public application: Application;
 
   @Column()
-  applicationId: string;
+  public applicationId: string;
 }
 ```
 
 **Tasks:**
-- [ ] Create `Application` entity with all form fields
-- [ ] Create `HouseholdMember` entity for household members
-- [ ] Generate TypeORM migration
-- [ ] Create ApplicationsModule
-- [ ] Create ApplicationsController with CRUD endpoints
-- [ ] Create ApplicationsService with business logic
+- [ ] Create `Application` entity following existing pattern (UUID, timestamps)
+- [ ] Create `HouseholdMember` entity with cascade delete
+- [ ] Create `application.dto.ts` with ApiProperty decorators
+- [ ] Create `ApplicationService` with list/get/create/update/remove methods
+- [ ] Create `ApplicationController` with CRUD endpoints
+- [ ] Create `MatchingService` for organization matching logic
+- [ ] Create `ApplicationsModule` using `DatabaseModule.forFeature(Application, HouseholdMember)`
+- [ ] Register module in `app/app.module.ts`
+- [ ] Generate TypeORM migration: `yarn migration:generate apps/server/src/migrations/AddApplications`
+- [ ] Run migration: `yarn migration:up`
+- [ ] Add permissions: `applications.read`, `applications.write`
 
-**Endpoints:**
+**Public Endpoints (no auth):**
 ```
-POST   /api/applications          - Submit new application
-GET    /api/applications          - List applications (admin)
-GET    /api/applications/:id      - Get application details (admin)
-PATCH  /api/applications/:id      - Update application status (admin)
-DELETE /api/applications/:id      - Delete application (admin)
-GET    /api/applications/export   - Export applications to CSV (admin)
+POST   /api/applications          - Submit new application (creates + runs matching)
+GET    /api/applications/:id      - Get application with matched orgs (public view)
+```
+
+**Protected Endpoints (admin only):**
+```
+GET    /api/applications          - List all applications (with pagination/filtering)
+PATCH  /api/applications/:id      - Update application (status, notes, etc.)
+DELETE /api/applications/:id      - Delete application
+GET    /api/applications/export   - Export applications to CSV
+```
+
+**Controller pattern:**
+```typescript
+// apps/server/src/applications/application.controller.ts
+import { Body, Controller, Delete, Get, Param, Post, Patch, Query } from '@nestjs/common';
+import { ApiTags, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { Authorize } from '../auth';
+import { ApplicationService } from './application.service';
+import { CreateApplicationDto, ApplicationDto, ApplicationListDto } from './application.dto';
+
+@Controller('applications')
+@ApiTags('Applications')
+export class ApplicationController {
+  constructor(private readonly applicationService: ApplicationService) {}
+
+  @Post()
+  @ApiResponse({ status: 201, type: ApplicationDto })
+  async create(@Body() dto: CreateApplicationDto): Promise<ApplicationDto> {
+    return await this.applicationService.create(dto);
+  }
+
+  @Get(':id')
+  @ApiResponse({ status: 200, type: ApplicationDto })
+  async get(@Param('id') id: string): Promise<ApplicationDto> {
+    return await this.applicationService.get(id);
+  }
+
+  @Get()
+  @Authorize('applications.read')
+  @ApiBearerAuth()
+  @ApiResponse({ status: 200, type: ApplicationListDto })
+  async list(@Query() query): Promise<ApplicationListDto> {
+    return await this.applicationService.list(query);
+  }
+
+  @Patch(':id')
+  @Authorize('applications.write')
+  @ApiBearerAuth()
+  @ApiResponse({ status: 200, type: ApplicationDto })
+  async update(@Param('id') id: string, @Body() dto: UpdateApplicationDto): Promise<ApplicationDto> {
+    return await this.applicationService.update(id, dto);
+  }
+
+  @Delete(':id')
+  @Authorize('applications.write')
+  @ApiBearerAuth()
+  @ApiResponse({ status: 200 })
+  async remove(@Param('id') id: string): Promise<void> {
+    await this.applicationService.remove(id);
+  }
+}
 ```
 
 ### 1.3 Create Organization Entity & Module
 
+**File structure to create:**
+```
+apps/server/src/applications/
+├── organization.entity.ts
+├── organization.dto.ts
+├── organization.service.ts
+├── organization.controller.ts
+```
+
 **Entity Structure:**
 ```typescript
-// apps/server/src/organizations/entities/organization.entity.ts
+// apps/server/src/organizations/organization.entity.ts
+import { Entity, Column, ManyToMany, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Application } from '../applications/application.entity';
+
 @Entity()
-export class Organization extends BaseEntity {
+export class Organization {
+  @PrimaryGeneratedColumn('uuid')
+  public id: string;
+
+  @CreateDateColumn()
+  public createdAt: Date;
+
+  @UpdateDateColumn()
+  public updatedAt: Date;
+
   @Column()
-  name: string;
+  public name: string;
 
   @Column('text')
-  description: string;
+  public description: string;
 
   @Column({ nullable: true })
-  logoUrl: string;
+  public logoUrl: string;
 
   @Column()
-  email: string;
+  public email: string;
 
   @Column()
-  phone: string;
+  public phone: string;
 
   @Column({ nullable: true })
-  website: string;
+  public website: string;
 
   // Matching Criteria
   @Column({ default: true })
-  active: boolean;
+  public active: boolean;
 
   @Column('simple-array', { nullable: true })
-  serviceTypes: string[]; // e.g., ['accessibility', 'weatherization', 'repairs']
+  public serviceTypes: string[];
 
   @Column({ type: 'int', nullable: true })
-  maxIncome: number; // Maximum household income threshold
+  public maxIncome: number;
 
   @Column({ nullable: true })
-  serviceArea: string; // Geographic area served
+  public serviceArea: string;
 
   @ManyToMany(() => Application, application => application.organizations)
-  applications: Application[];
+  public applications: Application[];
 }
 ```
 
 **Tasks:**
-- [ ] Create `Organization` entity
-- [ ] Generate TypeORM migration
-- [ ] Create OrganizationsModule
-- [ ] Create OrganizationsController
-- [ ] Create OrganizationsService
-- [ ] Seed database with existing organizations (Habitat, HopeBuilders, JFS)
+- [ ] Create `Organization` entity following existing pattern
+- [ ] Create `organization.dto.ts` with ApiProperty decorators
+- [ ] Create `OrganizationService` with standard CRUD methods
+- [ ] Create `OrganizationController` with endpoints
+- [ ] Create `OrganizationsModule` using `DatabaseModule.forFeature(Organization)`
+- [ ] Register module in `app/app.module.ts`
+- [ ] Generate migration: `yarn migration:generate apps/server/src/migrations/AddOrganizations`
+- [ ] Run migration: `yarn migration:up`
+- [ ] Create seed script for initial organizations (Habitat, HopeBuilders, JFS)
+- [ ] Add permissions: `organizations.read`, `organizations.write`
 
-**Endpoints:**
+**Public Endpoints (no auth):**
+None
+
+**Protected Endpoints (admin only):**
 ```
-GET    /api/organizations         - List organizations
-GET    /api/organizations/:id     - Get organization details
-POST   /api/organizations         - Create organization (admin)
-PATCH  /api/organizations/:id     - Update organization (admin)
-DELETE /api/organizations/:id     - Delete organization (admin)
+GET    /api/organizations         - List all (with inactive)
+GET    /api/organizations/:id     - Get details
+POST   /api/organizations         - Create
+PATCH  /api/organizations/:id     - Update
+DELETE /api/organizations/:id     - Delete
 ```
 
 ## Phase 2: Application Matching Logic
@@ -316,264 +470,399 @@ export class MatchingService {
 - [ ] Return matched organizations in API response
 - [ ] Update frontend to receive and display matched organizations
 
-## Phase 3: Frontend Integration
+## Phase 3: Frontend - Admin App Public Views
 
-### 3.1 Create API Client Package
+**Status:** Client package and admin app infrastructure already exist.
 
-**Tasks:**
-- [ ] Create `packages/client` directory
-- [ ] Set up OpenAPI/Swagger documentation in NestJS
-- [ ] Generate TypeScript API client from OpenAPI spec
-- [ ] Create Vue composables (`useApi()`, `useApplications()`, etc.)
-- [ ] Configure API base URL and CORS
+### 3.1 ~~Create API Client Package~~ (COMPLETE)
 
-**Files to Create:**
-```
-packages/client/
-├── src/
-│   ├── api/           # Generated API client
-│   ├── vue/           # Vue composables
-│   │   ├── useApi.ts
-│   │   ├── useApplications.ts
-│   │   └── useOrganizations.ts
-│   └── types/         # Shared types
-└── package.json
-```
+**Already exists:**
+- ✅ `packages/client` directory with auto-generated TypeScript API client
+- ✅ OpenAPI/Swagger documentation configured in server
+- ✅ Client generation workflow: `yarn start:server && yarn client:generate`
+- ✅ Vue composables: `useApi()` available from `@dimensional-innovations/admin-template-client/dist/vue`
+- ✅ API plugin configured in admin app (`apps/admin/src/main.ts`)
 
-### 3.2 Update ApplicantForm.vue
+**What you need to do:**
+- [ ] After creating server endpoints, rebuild: `yarn start:server`
+- [ ] Regenerate client: `yarn client:generate`
+- [ ] Import generated API classes: `ApplicationApi`
+
+### 3.2 Create ApplicantForm.vue (Public View)
+
+**File to create:** `apps/admin/src/views/public/ApplicantForm.vue`
 
 **Tasks:**
-- [ ] Keep all existing form fields (no changes to UI)
-- [ ] Replace mock `submitForm()` with API call to POST /api/applications
+- [ ] Create new public view with CoreUI form components
+- [ ] Use reactive form data matching Application entity structure
 - [ ] Add form validation (required fields, email format, phone format)
-- [ ] Add loading state during submission
-- [ ] Handle submission errors with user-friendly messages
-- [ ] Store submission ID for result page
+- [ ] Use `useApi(ApplicationApi)` to submit form
+- [ ] Use `useToasts()` for success/error messages
+- [ ] Add loading state with `CSpinner` during submission
+- [ ] Navigate to ApplicationResult on success
 
-**Changes to ApplicantForm.vue:**
+**Implementation pattern:**
 ```typescript
-// apps/web/src/views/application/ApplicantForm.vue
-<script lang="ts" setup>
-import { useApplications } from '@/composables/useApplications';
+<script setup lang="ts">
+import { reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useApi } from '@dimensional-innovations/admin-template-client/dist/vue';
+import { ApplicationApi } from '@dimensional-innovations/admin-template-client';
+import { useToasts } from '@/composables/useToasts';
 
-const { submitApplication, loading, error } = useApplications();
+const router = useRouter();
+const applicationApi = useApi(ApplicationApi);
+const { send } = useToasts();
+const loading = ref(false);
+
+const form = reactive({
+  firstName: '',
+  lastName: '',
+  phone: '',
+  email: '',
+  repairDescription: '',
+  homeOwnership: 'own',
+  annualIncome: 0,
+  householdCount: 1,
+  householdMembers: [],
+  street: '',
+  addressLine2: '',
+  city: '',
+  state: '',
+  zip: '',
+});
 
 async function submitForm() {
+  loading.value = true;
   try {
-    const result = await submitApplication(form);
-    // Navigate to result page with application ID
-    router.push({
-      name: RouteNames.Application.ApplicationResult,
-      params: { id: result.id }
-    });
+    const result = await applicationApi.createApplication({ createApplicationDto: form });
+    send({ color: 'success', content: 'Application submitted successfully!' });
+    router.push({ name: 'ApplicationResult', params: { id: result.id } });
   } catch (err) {
-    // Show error message to user
-    console.error('Submission failed:', err);
+    send({ color: 'danger', content: 'Failed to submit application. Please try again.' });
+  } finally {
+    loading.value = false;
   }
 }
 </script>
+
+<template>
+  <CContainer class="py-5">
+    <CRow class="justify-content-center">
+      <CCol :md="8">
+        <CCard>
+          <CCardHeader><h2>Home Modification Application</h2></CCardHeader>
+          <CCardBody>
+            <CForm @submit.prevent="submitForm">
+              <!-- Contact Information -->
+              <h5>Contact Information</h5>
+              <CFormInput v-model="form.firstName" label="First Name" required />
+              <CFormInput v-model="form.lastName" label="Last Name" required />
+              <CFormInput v-model="form.phone" label="Phone" type="tel" required />
+              <CFormInput v-model="form.email" label="Email" type="email" required />
+
+              <!-- Repair Description -->
+              <h5 class="mt-4">Repair Details</h5>
+              <CFormTextarea v-model="form.repairDescription" label="Description of Repairs Needed" rows="4" required />
+
+              <!-- Household Info -->
+              <h5 class="mt-4">Household Information</h5>
+              <CFormSelect v-model="form.homeOwnership" label="Home Ownership">
+                <option value="own">Own</option>
+                <option value="rent">Rent</option>
+              </CFormSelect>
+              <CFormInput v-model.number="form.annualIncome" label="Annual Household Income" type="number" required />
+              <CFormInput v-model.number="form.householdCount" label="Number of People in Household" type="number" required />
+
+              <!-- Address -->
+              <h5 class="mt-4">Address</h5>
+              <CFormInput v-model="form.street" label="Street Address" required />
+              <CFormInput v-model="form.addressLine2" label="Address Line 2" />
+              <CFormInput v-model="form.city" label="City" required />
+              <CFormInput v-model="form.state" label="State" required />
+              <CFormInput v-model="form.zip" label="ZIP Code" required />
+
+              <CButton type="submit" color="primary" :disabled="loading" class="mt-4">
+                <CSpinner v-if="loading" size="sm" /> Submit Application
+              </CButton>
+            </CForm>
+          </CCardBody>
+        </CCard>
+      </CCol>
+    </CRow>
+  </CContainer>
+</template>
 ```
 
-### 3.3 Update ApplicationResult.vue
+### 3.3 Create ApplicationResult.vue (Public View)
+
+**File to create:** `apps/admin/src/views/public/ApplicationResult.vue`
 
 **Tasks:**
-- [ ] Fetch matched organizations from API instead of hardcoding
-- [ ] Receive application ID from route params
-- [ ] Display application status
-- [ ] Show only organizations matched to the application
-- [ ] Implement "Print" functionality
-- [ ] Implement "Email me these details" functionality
+- [ ] Create result page that fetches application by ID
+- [ ] Use `useApi(ApplicationApi)` to fetch application data
+- [ ] Display matched organizations with contact information
+- [ ] Show application confirmation message
+- [ ] Add print functionality (window.print())
+- [ ] Style with CoreUI components
 
-**Changes to ApplicationResult.vue:**
+**Implementation pattern:**
 ```typescript
-// apps/web/src/views/application/ApplicationResult.vue
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import { useApplications } from '@/composables/useApplications';
+import { useApi } from '@dimensional-innovations/admin-template-client/dist/vue';
+import { ApplicationApi } from '@dimensional-innovations/admin-template-client';
 
 const route = useRoute();
-const applicationId = route.params.id as string;
+const applicationApi = useApi(ApplicationApi);
+const application = ref(null);
+const loading = ref(true);
 
-const { application, loading } = useApplications(applicationId);
+onMounted(async () => {
+  try {
+    application.value = await applicationApi.getApplication(route.params.id as string);
+  } finally {
+    loading.value = false;
+  }
+});
 
-// application.organizations contains matched organizations
+function printPage() {
+  window.print();
+}
 </script>
+
+<template>
+  <CContainer class="py-5">
+    <CRow class="justify-content-center">
+      <CCol :md="10">
+        <CCard v-if="!loading && application">
+          <CCardHeader>
+            <h2>Application Submitted Successfully!</h2>
+          </CCardHeader>
+          <CCardBody>
+            <p>Thank you for submitting your application. Based on your needs, we've matched you with the following organizations:</p>
+
+            <div v-for="org in application.organizations" :key="org.id" class="mt-4">
+              <CCard>
+                <CCardBody>
+                  <h4>{{ org.name }}</h4>
+                  <p>{{ org.description }}</p>
+                  <p><strong>Phone:</strong> {{ org.phone }}</p>
+                  <p><strong>Email:</strong> {{ org.email }}</p>
+                  <p v-if="org.website"><strong>Website:</strong> <a :href="org.website" target="_blank">{{ org.website }}</a></p>
+                </CCardBody>
+              </CCard>
+            </div>
+
+            <CButton color="primary" @click="printPage" class="mt-4">Print This Page</CButton>
+          </CCardBody>
+        </CCard>
+        <CSpinner v-else />
+      </CCol>
+    </CRow>
+  </CContainer>
+</template>
+```
+
+### 3.4 Add Public Routes to Router
+
+**File to update:** `apps/admin/src/router/index.ts`
+
+**Tasks:**
+- [ ] Import new public views
+- [ ] Add routes for `/apply` and `/apply/:id/results`
+- [ ] Update `AuthGuard.ts` to whitelist public routes
+- [ ] Add route names to `RouteNames` enum/object
+
+**Router updates:**
+```typescript
+// apps/admin/src/router/index.ts
+import ApplicantForm from '@/views/public/ApplicantForm.vue';
+import ApplicationResult from '@/views/public/ApplicationResult.vue';
+
+const routes = [
+  // ... existing routes
+  {
+    path: '/apply',
+    component: ApplicationLayout,
+    metadata: { public: true }
+    children: [
+      { path: '', name: 'ApplicantForm', component: ApplicantForm },
+      { path: ':id/results', name: 'ApplicationResult', component: ApplicationResult }
+    ]
+  },
+];
+```
+
+**AuthGuard updates:**
+```typescript
+// apps/admin/src/router/AuthGuard.ts
+export const AuthGuard: NavigationGuard = (to) => {
+  // Allow access to public routes
+  if (to.name === RouteNames.Login || to.metadata?.public) {
+    return true;
+  }
+
+  // ... existing auth logic
+};
 ```
 
 ## Phase 4: Admin Interface
 
-### 4.1 Authentication & Authorization
+**Status:** Auth infrastructure already exists. Focus on application management views.
 
-**Tasks:**
-- [ ] Create `AuthModule` with JWT authentication
-- [ ] Create `User` entity with roles (admin, organization_staff)
-- [ ] Implement login/logout endpoints
-- [ ] Create auth guards for protected routes
-- [ ] Add JWT to API client for authenticated requests
-- [ ] Create login page in frontend
-- [ ] Add route guards for admin pages
+### 4.1 ~~Authentication & Authorization~~ (COMPLETE)
+
+**Already exists:**
+- ✅ `AuthModule` with JWT authentication
+- ✅ `User` entity with roles and permissions
+- ✅ Login/logout endpoints
+- ✅ `JwtAuthGuard` and `PermissionGuard` for route protection
+- ✅ `@Authorize()` decorator for controllers
+- ✅ JWT token management in admin app (`useAccessToken`)
+- ✅ Login page exists
+- ✅ Route guards via `AuthGuard.ts`
+
+**What you need to do:**
+- [ ] Add new permissions to existing permission system:
+  - `applications.read` - View applications
+  - `applications.write` - Create/update/delete applications
+  - `organizations.read` - View organizations
+  - `organizations.write` - Create/update/delete organizations
+- [ ] Assign permissions to admin role
 
 ### 4.2 Application Management Views
 
-**Tasks:**
-- [ ] Create `ApplicationList.vue` - List all applications with filtering/sorting
-- [ ] Create `ApplicationDetail.vue` - View full application details
-- [ ] Add status update functionality
-- [ ] Add notes/comments system for applications
-- [ ] Create export functionality (CSV/Excel)
-
-**Files to Create:**
+**Files to create:**
 ```
-apps/web/src/views/admin/
+apps/admin/src/views/applications/
 ├── ApplicationList.vue
 ├── ApplicationDetail.vue
-└── Dashboard.vue
+└── index.ts
 ```
 
+**Tasks:**
+- [ ] Create `ApplicationList.vue` - List all applications with filtering/sorting
+- [ ] Create `ApplicationDetail.vue` - View full application details with edit capability
+- [ ] Add routes to router for `/applications` and `/applications/:id`
+- [ ] Add "Applications" link to sidebar navigation (`AppSidebar.vue`)
+- [ ] Add export functionality (CSV download)
+
 **ApplicationList.vue Features:**
-- Paginated table with all applications
-- Filter by status, date range, organization
-- Search by name, email, address
-- Sort by submission date, status, etc.
-- Bulk actions (export, assign to organization)
+- Paginated table using CoreUI `CTable` component
+- Columns: Name, Email, Status, Submitted Date, Matched Orgs
+- Filter by status using query parameters
+- Search by name/email
+- Click row to navigate to detail view
+- Export button for CSV download
+- Follow pattern from `apps/admin/src/views/auth/users/UserList.vue`
 
 **ApplicationDetail.vue Features:**
-- Display all application data
+- Display all application data in read-only cards
+- Show household members in table
 - Show matched organizations
-- Update application status
-- Add internal notes
-- View submission history
-- Contact applicant (email/phone)
+- Status update dropdown (submitted, under_review, matched, contacted, completed)
+- Save button to update status
+- Follow pattern from `apps/admin/src/views/auth/users/EditUser.vue`
 
-### 4.3 Update Organization Management
+**Example ApplicationList.vue structure:**
+```typescript
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { useApi } from '@dimensional-innovations/admin-template-client/dist/vue';
+import { ApplicationApi } from '@dimensional-innovations/admin-template-client';
 
-**Tasks:**
-- [ ] Update `OrganizationList.vue` to use API
-- [ ] Update `EditOrganization.vue` to use API
-- [ ] Add organization logo upload
-- [ ] Add matching criteria configuration
-- [ ] Show applications assigned to organization
+const router = useRouter();
+const applicationApi = useApi(ApplicationApi);
+const applications = ref({ results: [], total: 0 });
+const loading = ref(true);
 
-## Phase 5: Notifications & Communication
+onMounted(async () => {
+  applications.value = await applicationApi.listApplications({ skip: 0, take: 50 });
+  loading.value = false;
+});
 
-### 5.1 Email Notifications
+function viewApplication(id: string) {
+  router.push({ name: 'ApplicationDetail', params: { id } });
+}
+</script>
 
-**Tasks:**
-- [ ] Set up email service (SendGrid, AWS SES, or Nodemailer)
-- [ ] Create email templates for:
-  - Applicant confirmation email
-  - Organization notification of new application
-  - Application status updates
-- [ ] Implement notification service
-- [ ] Send emails on application submission
-- [ ] Implement "Email me these details" from result page
+<template>
+  <CContainer fluid>
+    <CRow>
+      <CCol>
+        <CCard>
+          <CCardHeader><h3>Applications</h3></CCardHeader>
+          <CCardBody>
+            <CTable hover v-if="!loading">
+              <CTableHead>
+                <CTableRow>
+                  <CTableHeaderCell>Name</CTableHeaderCell>
+                  <CTableHeaderCell>Email</CTableHeaderCell>
+                  <CTableHeaderCell>Status</CTableHeaderCell>
+                  <CTableHeaderCell>Submitted</CTableHeaderCell>
+                  <CTableHeaderCell>Organizations</CTableHeaderCell>
+                </CTableRow>
+              </CTableHead>
+              <CTableBody>
+                <CTableRow
+                  v-for="app in applications.results"
+                  :key="app.id"
+                  @click="viewApplication(app.id)"
+                  style="cursor: pointer"
+                >
+                  <CTableDataCell>{{ app.firstName }} {{ app.lastName }}</CTableDataCell>
+                  <CTableDataCell>{{ app.email }}</CTableDataCell>
+                  <CTableDataCell>{{ app.status }}</CTableDataCell>
+                  <CTableDataCell>{{ new Date(app.submittedAt).toLocaleDateString() }}</CTableDataCell>
+                  <CTableDataCell>{{ app.organizations?.length || 0 }}</CTableDataCell>
+                </CTableRow>
+              </CTableBody>
+            </CTable>
+            <CSpinner v-else />
+          </CCardBody>
+        </CCard>
+      </CCol>
+    </CRow>
+  </CContainer>
+</template>
+```
 
-### 5.2 Applicant Notifications
+### 4.3 Organization Management Views
 
-**Tasks:**
-- [ ] Send confirmation email immediately after submission
-- [ ] Include application summary and next steps
-- [ ] Include matched organizations contact info
-- [ ] Provide link to view application status (optional)
-
-### 5.3 Organization Notifications
-
-**Tasks:**
-- [ ] Notify matched organizations of new applications
-- [ ] Include applicant summary and link to full details (requires auth)
-- [ ] Configure notification preferences per organization
-- [ ] Implement daily/weekly digest emails (optional)
-
-## Phase 6: Additional Features
-
-### 6.1 Application Status Tracking
-
-**Tasks:**
-- [ ] Create public status lookup page (by email + confirmation code)
-- [ ] Allow applicants to view their application status
-- [ ] Show which organizations have been contacted
-- [ ] Show expected timeline
-
-### 6.2 Document Management
-
-**Tasks:**
-- [ ] Allow applicants to upload supporting documents (proof of income, photos, etc.)
-- [ ] Create file storage module (local or S3)
-- [ ] Add file upload to application form (optional step)
-- [ ] Allow admins to request additional documents
-
-### 6.3 Reporting & Analytics
-
-**Tasks:**
-- [ ] Create dashboard with application statistics
-- [ ] Track metrics: submissions per month, average processing time, match rates
-- [ ] Generate reports for organizations
-- [ ] Export data for grant reporting
-
-### 6.4 Multi-language Support
-
-**Tasks:**
-- [ ] Add i18n support to frontend
-- [ ] Translate form to Spanish (primary need in KC area)
-- [ ] Allow language selection on form
-- [ ] Translate email templates
-
-## Phase 7: Testing & Quality Assurance
-
-### 7.1 Backend Testing
+**Files to create:**
+```
+apps/admin/src/views/organizations/
+├── OrganizationList.vue
+├── NewOrganization.vue
+├── EditOrganization.vue
+└── index.ts
+```
 
 **Tasks:**
-- [ ] Write unit tests for services (ApplicationsService, MatchingService)
-- [ ] Write integration tests for API endpoints
-- [ ] Test database migrations
-- [ ] Test email notifications
-- [ ] Test matching algorithm with various scenarios
+- [ ] Create `OrganizationList.vue` - List all organizations
+- [ ] Create `NewOrganization.vue` - Create new organization form
+- [ ] Create `EditOrganization.vue` - Edit organization details and matching criteria
+- [ ] Add routes to router for `/organizations`, `/organizations/new`, `/organizations/:id`
+- [ ] Add "Organizations" link to sidebar navigation
+- [ ] Support logo upload using existing `MediaInput` component
 
-### 7.2 Frontend Testing
+**OrganizationList.vue Features:**
+- Table showing all organizations
+- Active/inactive status indicator
+- New Organization button
+- Click row to edit
+- Follow existing CRUD list patterns
 
-**Tasks:**
-- [ ] Test form validation
-- [ ] Test submission flow (happy path and error cases)
-- [ ] Test admin views with different user roles
-- [ ] Cross-browser testing (Chrome, Firefox, Safari, Edge)
-- [ ] Mobile responsiveness testing
-
-### 7.3 E2E Testing
-
-**Tasks:**
-- [ ] Set up Playwright or Cypress
-- [ ] Test complete application submission flow
-- [ ] Test admin workflow (login, view application, update status)
-- [ ] Test email delivery in staging environment
-
-## Phase 8: Deployment & DevOps
-
-### 8.1 Infrastructure Setup
-
-**Tasks:**
-- [ ] Set up production database (managed PostgreSQL)
-- [ ] Configure production environment variables
-- [ ] Set up email service credentials
-- [ ] Set up file storage (S3 or equivalent)
-- [ ] Configure SSL certificates
-
-### 8.2 CI/CD Pipeline
-
-**Tasks:**
-- [ ] Create GitHub Actions or GitLab CI pipeline
-- [ ] Automate tests on PR
-- [ ] Automate builds for staging/production
-- [ ] Set up database migrations in deployment pipeline
-- [ ] Configure automatic deploys to staging
-
-### 8.3 Monitoring & Logging
-
-**Tasks:**
-- [ ] Set up application monitoring (Sentry, LogRocket)
-- [ ] Configure structured logging
-- [ ] Set up uptime monitoring
-- [ ] Create alerts for errors and downtime
-- [ ] Set up performance monitoring
+**EditOrganization.vue Features:**
+- Form with all organization fields (name, description, contact info)
+- Matching criteria configuration (serviceTypes, maxIncome, serviceArea)
+- Logo upload using `MediaInput` component
+- Active/inactive toggle
+- Save/Cancel buttons
+- Follow pattern from `apps/admin/src/views/auth/users/EditUser.vue`
 
 ## Data Model Summary
 
@@ -615,9 +904,7 @@ apps/web/src/views/admin/
 ### Public Endpoints
 ```
 POST   /api/applications              - Submit application
-GET    /api/applications/:id/status   - Get application status (with code)
-POST   /api/applications/:id/email    - Email application details
-GET    /api/organizations             - List active organizations
+GET    /api/applications/:id/result   - Get matched organizations for the application
 ```
 
 ### Protected Endpoints (Admin)
@@ -665,25 +952,6 @@ GET    /api/auth/me                   - Get current user
    - Implement CSRF protection
    - Use secure session management
 
-## Performance Considerations
-
-1. **Database Optimization**
-   - Index frequently queried fields (email, status, submittedAt)
-   - Use database migrations for schema changes
-   - Implement soft deletes for auditing
-
-2. **Frontend Optimization**
-   - Lazy load admin views
-   - Implement form autosave (localStorage)
-   - Optimize images and assets
-   - Use pagination for large lists
-
-3. **API Optimization**
-   - Implement caching for organization list
-   - Use pagination for application lists
-   - Optimize database queries (eager loading)
-   - Implement request timeouts
-
 ## Accessibility Considerations
 
 1. **Form Accessibility**
@@ -719,53 +987,77 @@ GET    /api/auth/me                   - Get current user
    - Database backup strategy
    - Disaster recovery plan
 
-## Success Metrics
+## Implementation Workflow
 
-1. **Application Metrics**
-   - Number of applications submitted
-   - Average time to match organizations
-   - Percentage of applications contacted
-   - User drop-off rate in form
+### Development Environment Setup
 
-2. **System Metrics**
-   - API response times
-   - Error rates
-   - Uptime percentage
-   - Page load times
+**Prerequisites:**
+```bash
+# 1. Start PostgreSQL database
+docker-compose up -d
 
-3. **User Satisfaction**
-   - Applicant feedback
-   - Organization feedback
-   - Time to first contact
-   - Overall process satisfaction
+# 2. Install dependencies (if not already done)
+yarn install
 
-## Timeline Estimate
+# 3. Run database migrations
+yarn migration:up
+```
 
-- **Phase 1** (Backend Foundation): 2-3 weeks
-- **Phase 2** (Matching Logic): 1 week
-- **Phase 3** (Frontend Integration): 1-2 weeks
-- **Phase 4** (Admin Interface): 2-3 weeks
-- **Phase 5** (Notifications): 1 week
-- **Phase 6** (Additional Features): 2-4 weeks (prioritize based on needs)
-- **Phase 7** (Testing): 1-2 weeks
-- **Phase 8** (Deployment): 1 week
+### Development Workflow for Each Phase
 
-**Total Estimated Time**: 11-19 weeks (depending on feature prioritization)
+**1. Backend Development (Server):**
+```bash
+# Create new module files in apps/server/src/
+# After creating entities, generate migration:
+yarn migration:generate apps/server/src/migrations/MigrationName
 
-**MVP Scope** (8-10 weeks):
-- Phases 1-5 only
-- Skip document management, advanced reporting, multi-language
-- Basic admin interface without advanced filtering
+# Run server (generates OpenAPI spec):
+yarn start:server
+
+# Regenerate client package:
+yarn client:generate
+```
+
+**2. Frontend Development (Admin):**
+```bash
+# Start development servers (both server + admin):
+yarn start
+
+# Or start individually:
+yarn start:admin    # Vite dev server on :5173
+yarn start:server   # NestJS with watch mode
+
+# Access admin app: http://localhost:3000/admin
+# Access API docs: http://localhost:3000/api
+```
+
+**3. Testing:**
+```bash
+# Run all tests:
+yarn test
+
+# Run linters:
+yarn lint
+
+# Build everything:
+yarn build
+```
 
 ## Next Steps
 
-1. Review this plan with stakeholders
-2. Prioritize features for MVP vs. future phases
-3. Set up development environment
-4. Begin Phase 1: Backend Foundation
-5. Establish regular check-ins and demos
+1. **Review and Approve Plan**: Ensure stakeholders agree with the phased approach
+2. **Prioritize MVP Scope**: Confirm Phases 1-4 are sufficient for initial release
+3. **Begin Phase 1**: Start with server modules
+   - Create ApplicationsModule first (entities, DTOs, services, controllers)
+   - Then create OrganizationsModule
+   - Generate migrations and seed organization data
+4. **Phase 2**: Add matching logic to ApplicationService
+5. **Phase 3**: Create public-facing form views in admin app
+6. **Phase 4**: Build admin management interface
+7. **Continuous Testing**: Test each phase before moving to next
+8. **Iterate**: Gather feedback and adjust
 
-## Questions to Resolve
+## Questions to Resolve Before Starting
 
 1. **Data Retention**: How long should applications be kept in the system?
 2. **Privacy**: Are there specific privacy regulations to comply with (HIPAA, GDPR, etc.)?
@@ -775,3 +1067,5 @@ GET    /api/auth/me                   - Get current user
 6. **Follow-up**: How do organizations report back on application status?
 7. **Eligibility**: Are there hard eligibility requirements to check before submission?
 8. **Service Areas**: Do organizations have specific geographic boundaries?
+9. **Household Members**: Should we collect household member details in MVP or defer to later phase?
+10. **Status Workflow**: What are the exact application status transitions?
