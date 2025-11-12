@@ -4,7 +4,8 @@ import { RouteLocationNormalized, RouteLocationRaw } from "vue-router";
 import { RouteNames } from ".";
 
 export function AuthGuard(to: RouteLocationNormalized): boolean | RouteLocationRaw {
-  if (to.name === RouteNames.Login) return true;
+  // Allow access to login and public routes
+  if (to.name === RouteNames.Login || to.meta.public) return true;
 
   const accessToken = useAccessToken();
   const permissions = usePermissions();

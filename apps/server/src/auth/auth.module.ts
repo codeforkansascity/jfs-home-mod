@@ -16,6 +16,7 @@ import { UserSession } from "./user-session.entity";
 import { UserController } from "./user.controller";
 import { User } from "./user.entity";
 import { UserService } from "./user.service";
+import { CreateUserCommand } from "./create-user.command";
 
 @Module({
   imports: [
@@ -29,7 +30,7 @@ import { UserService } from "./user.service";
     }),
   ],
   controllers: [AuthController, UserController, RoleController],
-  providers: [AuthService, UserService, LocalStrategy, JwtStrategy, RoleService, PermissionService],
+  providers: [AuthService, UserService, LocalStrategy, JwtStrategy, RoleService, PermissionService, CreateUserCommand],
   exports: [AuthService, UserService, RoleService, PermissionService, JwtModule]
 })
 export class AuthModule { }

@@ -10,11 +10,25 @@ import EditUser from "@/views/auth/users/EditUser.vue";
 import RoleList from "@/views/auth/roles/RoleList.vue";
 import NewRole from "@/views/auth/roles/NewRole.vue";
 import EditRole from "@/views/auth/roles/EditRole.vue";
+import { ApplicantForm, ApplicationResult } from '@/views/public';
+import { ApplicationList, ApplicationDetail } from '@/views/applications';
+import { OrganizationList, NewOrganization, EditOrganization } from '@/views/organizations';
 import globalAxios from 'axios';
 
 export const RouteNames = {
   Home: 'Home',
   Login: 'Login',
+  ApplicantForm: 'ApplicantForm',
+  ApplicationResult: 'ApplicationResult',
+  Applications: {
+    List: 'Applications',
+    Detail: 'Application Detail',
+  },
+  Organizations: {
+    List: 'Organizations',
+    New: 'New Organization',
+    Edit: 'Edit Organization',
+  },
   Auth: {
     Users: 'Users',
     NewUser: 'New User',
@@ -32,11 +46,40 @@ const routes: Array<RouteRecordRaw> = [
     component: Login,
   },
   {
+    path: '/apply',
+    name: RouteNames.ApplicantForm,
+    component: ApplicantForm,
+    meta: { public: true }
+  },
+  {
+    path: '/apply/:id/result',
+    name: RouteNames.ApplicationResult,
+    component: ApplicationResult,
+    meta: { public: true }
+  },
+  {
     path: '/',
     component: AppLayout,
     children: [
       { path: '', name: RouteNames.Home, component: Home },
-      { 
+      {
+        path: 'applications',
+        component: DefaultLayout,
+        children: [
+          { path: '', name: RouteNames.Applications.List, component: ApplicationList },
+          { path: ':id', name: RouteNames.Applications.Detail, component: ApplicationDetail, props: (to) => to.params }
+        ]
+      },
+      {
+        path: 'organizations',
+        component: DefaultLayout,
+        children: [
+          { path: '', name: RouteNames.Organizations.List, component: OrganizationList },
+          { path: 'new', name: RouteNames.Organizations.New, component: NewOrganization },
+          { path: ':id/edit', name: RouteNames.Organizations.Edit, component: EditOrganization, props: (to) => to.params }
+        ]
+      },
+      {
         path: 'auth',
         name: 'Auth',
         redirect: '/auth/users',

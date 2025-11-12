@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CToast, CToastBody, CToastClose, CToaster } from '@coreui/vue';
 import { reactive } from 'vue';
 import ConfirmationModal from './components/modals/ConfirmationModal.vue';
 import { useConfirm } from './composables/useConfirm';

@@ -1,10 +1,10 @@
 import { CommandFactory } from "nest-commander";
-import { AppModule } from "./app";
 import { WinstonModule, utilities } from "nest-winston";
 import * as winston from "winston";
+import { AppCliModule } from "./app";
 
 async function bootstrap() {
-  await CommandFactory.run(AppModule, WinstonModule.createLogger({
+  await CommandFactory.run(AppCliModule, WinstonModule.createLogger({
     transports: new winston.transports.Console({
       format: winston.format.combine(
         winston.format.timestamp(),

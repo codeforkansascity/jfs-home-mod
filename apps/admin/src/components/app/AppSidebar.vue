@@ -27,6 +27,18 @@ const sidebar = useSidebarStore();
       <h3>Admin</h3>
     </CSidebarHeader>
     <CSidebarNav>
+      <RouterLink custom :to="{ name: RouteNames.Applications.List }" v-slot="{ href, navigate, isActive }">
+        <CNavItem as="div" :href="href" :active="isActive" @click="navigate">
+          <CIcon customClassName="nav-icon" icon="cil-file"/>
+          Applications
+        </CNavItem>
+      </RouterLink>
+      <RouterLink custom :to="{ name: RouteNames.Organizations.List }" v-slot="{ href, navigate, isActive }">
+        <CNavItem as="div" :href="href" :active="isActive" @click="navigate">
+          <CIcon customClassName="nav-icon" icon="cil-building"/>
+          Organizations
+        </CNavItem>
+      </RouterLink>
       <CNavGroup>
         <template #togglerContent>
           <CIcon customClassName="nav-icon" icon="cil-settings"/>

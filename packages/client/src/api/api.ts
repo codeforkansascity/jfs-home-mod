@@ -26,6 +26,360 @@ import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerM
 /**
  * 
  * @export
+ * @interface ApplicationDto
+ */
+export interface ApplicationDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'createdAt': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'updatedAt': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'firstName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'lastName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'phone': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'email': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'repairDescription': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'homeOwnership': ApplicationDtoHomeOwnershipEnum;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApplicationDto
+     */
+    'annualIncome': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApplicationDto
+     */
+    'householdCount': number;
+    /**
+     * 
+     * @type {Array<HouseholdMemberDto>}
+     * @memberof ApplicationDto
+     */
+    'householdMembers'?: Array<HouseholdMemberDto>;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'street': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'addressLine2'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'city': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'state': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'zip': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'status': ApplicationDtoStatusEnum;
+    /**
+     * 
+     * @type {Array<OrganizationDto>}
+     * @memberof ApplicationDto
+     */
+    'organizations'?: Array<OrganizationDto>;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'submittedAt'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationDto
+     */
+    'submittedIp'?: string;
+}
+
+export const ApplicationDtoHomeOwnershipEnum = {
+    Rent: 'rent',
+    Own: 'own'
+} as const;
+
+export type ApplicationDtoHomeOwnershipEnum = typeof ApplicationDtoHomeOwnershipEnum[keyof typeof ApplicationDtoHomeOwnershipEnum];
+export const ApplicationDtoStatusEnum = {
+    Submitted: 'submitted',
+    UnderReview: 'under_review',
+    Matched: 'matched',
+    Contacted: 'contacted',
+    Completed: 'completed'
+} as const;
+
+export type ApplicationDtoStatusEnum = typeof ApplicationDtoStatusEnum[keyof typeof ApplicationDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface ApplicationListDto
+ */
+export interface ApplicationListDto {
+    /**
+     * 
+     * @type {Array<ApplicationDto>}
+     * @memberof ApplicationListDto
+     */
+    'results': Array<ApplicationDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApplicationListDto
+     */
+    'total': number;
+}
+/**
+ * 
+ * @export
+ * @interface CreateApplicationDto
+ */
+export interface CreateApplicationDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'firstName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'lastName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'phone': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'email': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'repairDescription': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'homeOwnership': CreateApplicationDtoHomeOwnershipEnum;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateApplicationDto
+     */
+    'annualIncome': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateApplicationDto
+     */
+    'householdCount': number;
+    /**
+     * 
+     * @type {Array<CreateHouseholdMemberDto>}
+     * @memberof CreateApplicationDto
+     */
+    'householdMembers'?: Array<CreateHouseholdMemberDto>;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'street': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'addressLine2'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'city': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'state': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateApplicationDto
+     */
+    'zip': string;
+}
+
+export const CreateApplicationDtoHomeOwnershipEnum = {
+    Rent: 'rent',
+    Own: 'own'
+} as const;
+
+export type CreateApplicationDtoHomeOwnershipEnum = typeof CreateApplicationDtoHomeOwnershipEnum[keyof typeof CreateApplicationDtoHomeOwnershipEnum];
+
+/**
+ * 
+ * @export
+ * @interface CreateHouseholdMemberDto
+ */
+export interface CreateHouseholdMemberDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateHouseholdMemberDto
+     */
+    'name': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateHouseholdMemberDto
+     */
+    'dateOfBirth': string;
+}
+/**
+ * 
+ * @export
+ * @interface CreateOrganizationDto
+ */
+export interface CreateOrganizationDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateOrganizationDto
+     */
+    'name': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateOrganizationDto
+     */
+    'description': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateOrganizationDto
+     */
+    'logoUrl'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateOrganizationDto
+     */
+    'email': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateOrganizationDto
+     */
+    'phone': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateOrganizationDto
+     */
+    'website'?: string;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof CreateOrganizationDto
+     */
+    'active'?: boolean;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof CreateOrganizationDto
+     */
+    'serviceTypes'?: Array<string>;
+    /**
+     * 
+     * @type {number}
+     * @memberof CreateOrganizationDto
+     */
+    'maxIncome'?: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateOrganizationDto
+     */
+    'serviceArea'?: string;
+}
+/**
+ * 
+ * @export
  * @interface CreateRoleDto
  */
 export interface CreateRoleDto {
@@ -76,6 +430,31 @@ export interface CreateUserDto {
 /**
  * 
  * @export
+ * @interface HouseholdMemberDto
+ */
+export interface HouseholdMemberDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof HouseholdMemberDto
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof HouseholdMemberDto
+     */
+    'name': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof HouseholdMemberDto
+     */
+    'dateOfBirth': string;
+}
+/**
+ * 
+ * @export
  * @interface LoginResponseDto
  */
 export interface LoginResponseDto {
@@ -104,6 +483,110 @@ export interface LoginWithPasswordDto {
      * @memberof LoginWithPasswordDto
      */
     'password': string;
+}
+/**
+ * 
+ * @export
+ * @interface OrganizationDto
+ */
+export interface OrganizationDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'createdAt': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'updatedAt': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'name': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'description': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'logoUrl'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'email': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'phone': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'website'?: string;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof OrganizationDto
+     */
+    'active': boolean;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof OrganizationDto
+     */
+    'serviceTypes'?: Array<string>;
+    /**
+     * 
+     * @type {number}
+     * @memberof OrganizationDto
+     */
+    'maxIncome'?: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationDto
+     */
+    'serviceArea'?: string;
+}
+/**
+ * 
+ * @export
+ * @interface OrganizationListDto
+ */
+export interface OrganizationListDto {
+    /**
+     * 
+     * @type {Array<OrganizationDto>}
+     * @memberof OrganizationListDto
+     */
+    'results': Array<OrganizationDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof OrganizationListDto
+     */
+    'total': number;
 }
 /**
  * 
@@ -179,6 +662,187 @@ export interface RoleListDto {
      * @memberof RoleListDto
      */
     'total': number;
+}
+/**
+ * 
+ * @export
+ * @interface UpdateApplicationDto
+ */
+export interface UpdateApplicationDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'firstName'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'lastName'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'phone'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'email'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'repairDescription'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'homeOwnership'?: UpdateApplicationDtoHomeOwnershipEnum;
+    /**
+     * 
+     * @type {number}
+     * @memberof UpdateApplicationDto
+     */
+    'annualIncome'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof UpdateApplicationDto
+     */
+    'householdCount'?: number;
+    /**
+     * 
+     * @type {Array<CreateHouseholdMemberDto>}
+     * @memberof UpdateApplicationDto
+     */
+    'householdMembers'?: Array<CreateHouseholdMemberDto>;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'street'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'addressLine2'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'city'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'state'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'zip'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateApplicationDto
+     */
+    'status'?: UpdateApplicationDtoStatusEnum;
+}
+
+export const UpdateApplicationDtoHomeOwnershipEnum = {
+    Rent: 'rent',
+    Own: 'own'
+} as const;
+
+export type UpdateApplicationDtoHomeOwnershipEnum = typeof UpdateApplicationDtoHomeOwnershipEnum[keyof typeof UpdateApplicationDtoHomeOwnershipEnum];
+export const UpdateApplicationDtoStatusEnum = {
+    Submitted: 'submitted',
+    UnderReview: 'under_review',
+    Matched: 'matched',
+    Contacted: 'contacted',
+    Completed: 'completed'
+} as const;
+
+export type UpdateApplicationDtoStatusEnum = typeof UpdateApplicationDtoStatusEnum[keyof typeof UpdateApplicationDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface UpdateOrganizationDto
+ */
+export interface UpdateOrganizationDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateOrganizationDto
+     */
+    'name'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateOrganizationDto
+     */
+    'description'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateOrganizationDto
+     */
+    'logoUrl'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateOrganizationDto
+     */
+    'email'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateOrganizationDto
+     */
+    'phone'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateOrganizationDto
+     */
+    'website'?: string;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof UpdateOrganizationDto
+     */
+    'active'?: boolean;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof UpdateOrganizationDto
+     */
+    'serviceTypes'?: Array<string>;
+    /**
+     * 
+     * @type {number}
+     * @memberof UpdateOrganizationDto
+     */
+    'maxIncome'?: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateOrganizationDto
+     */
+    'serviceArea'?: string;
 }
 /**
  * 
@@ -292,6 +956,631 @@ export interface UserListDto {
      */
     'total': number;
 }
+
+/**
+ * ApplicationsApi - axios parameter creator
+ * @export
+ */
+export const ApplicationsApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @param {CreateApplicationDto} createApplicationDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createApplication: async (createApplicationDto: CreateApplicationDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'createApplicationDto' is not null or undefined
+            assertParamExists('createApplication', 'createApplicationDto', createApplicationDto)
+            const localVarPath = `/api/applications`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createApplicationDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApplication: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getApplication', 'id', id)
+            const localVarPath = `/api/applications/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {ListApplicationsWhereStatusEnum} [whereStatus] 
+         * @param {ListApplicationsOrderSubmittedAtEnum} [orderSubmittedAt] 
+         * @param {ListApplicationsOrderCreatedAtEnum} [orderCreatedAt] 
+         * @param {number} [skip] 
+         * @param {number} [take] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listApplications: async (whereStatus?: ListApplicationsWhereStatusEnum, orderSubmittedAt?: ListApplicationsOrderSubmittedAtEnum, orderCreatedAt?: ListApplicationsOrderCreatedAtEnum, skip?: number, take?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/applications`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (whereStatus !== undefined) {
+                localVarQueryParameter['where.status'] = whereStatus;
+            }
+
+            if (orderSubmittedAt !== undefined) {
+                localVarQueryParameter['order.submittedAt'] = orderSubmittedAt;
+            }
+
+            if (orderCreatedAt !== undefined) {
+                localVarQueryParameter['order.createdAt'] = orderCreatedAt;
+            }
+
+            if (skip !== undefined) {
+                localVarQueryParameter['skip'] = skip;
+            }
+
+            if (take !== undefined) {
+                localVarQueryParameter['take'] = take;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        rematchApplication: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('rematchApplication', 'id', id)
+            const localVarPath = `/api/applications/{id}/rematch`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        removeApplication: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('removeApplication', 'id', id)
+            const localVarPath = `/api/applications/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {UpdateApplicationDto} updateApplicationDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateApplication: async (id: string, updateApplicationDto: UpdateApplicationDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('updateApplication', 'id', id)
+            // verify required parameter 'updateApplicationDto' is not null or undefined
+            assertParamExists('updateApplication', 'updateApplicationDto', updateApplicationDto)
+            const localVarPath = `/api/applications/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateApplicationDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * ApplicationsApi - functional programming interface
+ * @export
+ */
+export const ApplicationsApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = ApplicationsApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @param {CreateApplicationDto} createApplicationDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createApplication(createApplicationDto: CreateApplicationDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApplicationDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createApplication(createApplicationDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApplicationsApi.createApplication']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getApplication(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApplicationDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getApplication(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApplicationsApi.getApplication']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {ListApplicationsWhereStatusEnum} [whereStatus] 
+         * @param {ListApplicationsOrderSubmittedAtEnum} [orderSubmittedAt] 
+         * @param {ListApplicationsOrderCreatedAtEnum} [orderCreatedAt] 
+         * @param {number} [skip] 
+         * @param {number} [take] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listApplications(whereStatus?: ListApplicationsWhereStatusEnum, orderSubmittedAt?: ListApplicationsOrderSubmittedAtEnum, orderCreatedAt?: ListApplicationsOrderCreatedAtEnum, skip?: number, take?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApplicationListDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listApplications(whereStatus, orderSubmittedAt, orderCreatedAt, skip, take, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApplicationsApi.listApplications']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async rematchApplication(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApplicationDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.rematchApplication(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApplicationsApi.rematchApplication']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async removeApplication(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.removeApplication(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApplicationsApi.removeApplication']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {UpdateApplicationDto} updateApplicationDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateApplication(id: string, updateApplicationDto: UpdateApplicationDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApplicationDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateApplication(id, updateApplicationDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ApplicationsApi.updateApplication']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * ApplicationsApi - factory interface
+ * @export
+ */
+export const ApplicationsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = ApplicationsApiFp(configuration)
+    return {
+        /**
+         * 
+         * @param {ApplicationsApiCreateApplicationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createApplication(requestParameters: ApplicationsApiCreateApplicationRequest, options?: RawAxiosRequestConfig): AxiosPromise<ApplicationDto> {
+            return localVarFp.createApplication(requestParameters.createApplicationDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {ApplicationsApiGetApplicationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getApplication(requestParameters: ApplicationsApiGetApplicationRequest, options?: RawAxiosRequestConfig): AxiosPromise<ApplicationDto> {
+            return localVarFp.getApplication(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {ApplicationsApiListApplicationsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listApplications(requestParameters: ApplicationsApiListApplicationsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ApplicationListDto> {
+            return localVarFp.listApplications(requestParameters.whereStatus, requestParameters.orderSubmittedAt, requestParameters.orderCreatedAt, requestParameters.skip, requestParameters.take, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {ApplicationsApiRematchApplicationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        rematchApplication(requestParameters: ApplicationsApiRematchApplicationRequest, options?: RawAxiosRequestConfig): AxiosPromise<ApplicationDto> {
+            return localVarFp.rematchApplication(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {ApplicationsApiRemoveApplicationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        removeApplication(requestParameters: ApplicationsApiRemoveApplicationRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.removeApplication(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {ApplicationsApiUpdateApplicationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateApplication(requestParameters: ApplicationsApiUpdateApplicationRequest, options?: RawAxiosRequestConfig): AxiosPromise<ApplicationDto> {
+            return localVarFp.updateApplication(requestParameters.id, requestParameters.updateApplicationDto, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for createApplication operation in ApplicationsApi.
+ * @export
+ * @interface ApplicationsApiCreateApplicationRequest
+ */
+export interface ApplicationsApiCreateApplicationRequest {
+    /**
+     * 
+     * @type {CreateApplicationDto}
+     * @memberof ApplicationsApiCreateApplication
+     */
+    readonly createApplicationDto: CreateApplicationDto
+}
+
+/**
+ * Request parameters for getApplication operation in ApplicationsApi.
+ * @export
+ * @interface ApplicationsApiGetApplicationRequest
+ */
+export interface ApplicationsApiGetApplicationRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationsApiGetApplication
+     */
+    readonly id: string
+}
+
+/**
+ * Request parameters for listApplications operation in ApplicationsApi.
+ * @export
+ * @interface ApplicationsApiListApplicationsRequest
+ */
+export interface ApplicationsApiListApplicationsRequest {
+    /**
+     * 
+     * @type {'submitted' | 'under_review' | 'matched' | 'contacted' | 'completed'}
+     * @memberof ApplicationsApiListApplications
+     */
+    readonly whereStatus?: ListApplicationsWhereStatusEnum
+
+    /**
+     * 
+     * @type {'asc' | 'desc'}
+     * @memberof ApplicationsApiListApplications
+     */
+    readonly orderSubmittedAt?: ListApplicationsOrderSubmittedAtEnum
+
+    /**
+     * 
+     * @type {'asc' | 'desc'}
+     * @memberof ApplicationsApiListApplications
+     */
+    readonly orderCreatedAt?: ListApplicationsOrderCreatedAtEnum
+
+    /**
+     * 
+     * @type {number}
+     * @memberof ApplicationsApiListApplications
+     */
+    readonly skip?: number
+
+    /**
+     * 
+     * @type {number}
+     * @memberof ApplicationsApiListApplications
+     */
+    readonly take?: number
+}
+
+/**
+ * Request parameters for rematchApplication operation in ApplicationsApi.
+ * @export
+ * @interface ApplicationsApiRematchApplicationRequest
+ */
+export interface ApplicationsApiRematchApplicationRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationsApiRematchApplication
+     */
+    readonly id: string
+}
+
+/**
+ * Request parameters for removeApplication operation in ApplicationsApi.
+ * @export
+ * @interface ApplicationsApiRemoveApplicationRequest
+ */
+export interface ApplicationsApiRemoveApplicationRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationsApiRemoveApplication
+     */
+    readonly id: string
+}
+
+/**
+ * Request parameters for updateApplication operation in ApplicationsApi.
+ * @export
+ * @interface ApplicationsApiUpdateApplicationRequest
+ */
+export interface ApplicationsApiUpdateApplicationRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApplicationsApiUpdateApplication
+     */
+    readonly id: string
+
+    /**
+     * 
+     * @type {UpdateApplicationDto}
+     * @memberof ApplicationsApiUpdateApplication
+     */
+    readonly updateApplicationDto: UpdateApplicationDto
+}
+
+/**
+ * ApplicationsApi - object-oriented interface
+ * @export
+ * @class ApplicationsApi
+ * @extends {BaseAPI}
+ */
+export class ApplicationsApi extends BaseAPI {
+    /**
+     * 
+     * @param {ApplicationsApiCreateApplicationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ApplicationsApi
+     */
+    public createApplication(requestParameters: ApplicationsApiCreateApplicationRequest, options?: RawAxiosRequestConfig) {
+        return ApplicationsApiFp(this.configuration).createApplication(requestParameters.createApplicationDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {ApplicationsApiGetApplicationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ApplicationsApi
+     */
+    public getApplication(requestParameters: ApplicationsApiGetApplicationRequest, options?: RawAxiosRequestConfig) {
+        return ApplicationsApiFp(this.configuration).getApplication(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {ApplicationsApiListApplicationsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ApplicationsApi
+     */
+    public listApplications(requestParameters: ApplicationsApiListApplicationsRequest = {}, options?: RawAxiosRequestConfig) {
+        return ApplicationsApiFp(this.configuration).listApplications(requestParameters.whereStatus, requestParameters.orderSubmittedAt, requestParameters.orderCreatedAt, requestParameters.skip, requestParameters.take, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {ApplicationsApiRematchApplicationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ApplicationsApi
+     */
+    public rematchApplication(requestParameters: ApplicationsApiRematchApplicationRequest, options?: RawAxiosRequestConfig) {
+        return ApplicationsApiFp(this.configuration).rematchApplication(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {ApplicationsApiRemoveApplicationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ApplicationsApi
+     */
+    public removeApplication(requestParameters: ApplicationsApiRemoveApplicationRequest, options?: RawAxiosRequestConfig) {
+        return ApplicationsApiFp(this.configuration).removeApplication(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {ApplicationsApiUpdateApplicationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ApplicationsApi
+     */
+    public updateApplication(requestParameters: ApplicationsApiUpdateApplicationRequest, options?: RawAxiosRequestConfig) {
+        return ApplicationsApiFp(this.configuration).updateApplication(requestParameters.id, requestParameters.updateApplicationDto, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+/**
+ * @export
+ */
+export const ListApplicationsWhereStatusEnum = {
+    Submitted: 'submitted',
+    UnderReview: 'under_review',
+    Matched: 'matched',
+    Contacted: 'contacted',
+    Completed: 'completed'
+} as const;
+export type ListApplicationsWhereStatusEnum = typeof ListApplicationsWhereStatusEnum[keyof typeof ListApplicationsWhereStatusEnum];
+/**
+ * @export
+ */
+export const ListApplicationsOrderSubmittedAtEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type ListApplicationsOrderSubmittedAtEnum = typeof ListApplicationsOrderSubmittedAtEnum[keyof typeof ListApplicationsOrderSubmittedAtEnum];
+/**
+ * @export
+ */
+export const ListApplicationsOrderCreatedAtEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type ListApplicationsOrderCreatedAtEnum = typeof ListApplicationsOrderCreatedAtEnum[keyof typeof ListApplicationsOrderCreatedAtEnum];
+
 
 /**
  * AuthApi - axios parameter creator
@@ -1521,5 +2810,544 @@ export const ListUsersOrderUsernameEnum = {
     Desc: 'desc'
 } as const;
 export type ListUsersOrderUsernameEnum = typeof ListUsersOrderUsernameEnum[keyof typeof ListUsersOrderUsernameEnum];
+
+
+/**
+ * OrganizationsApi - axios parameter creator
+ * @export
+ */
+export const OrganizationsApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @param {CreateOrganizationDto} createOrganizationDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createOrganization: async (createOrganizationDto: CreateOrganizationDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'createOrganizationDto' is not null or undefined
+            assertParamExists('createOrganization', 'createOrganizationDto', createOrganizationDto)
+            const localVarPath = `/api/organizations`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createOrganizationDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getOrganization: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('getOrganization', 'id', id)
+            const localVarPath = `/api/organizations/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {boolean} [whereActive] 
+         * @param {ListOrganizationsOrderCreatedAtEnum} [orderCreatedAt] 
+         * @param {ListOrganizationsOrderNameEnum} [orderName] 
+         * @param {number} [skip] 
+         * @param {number} [take] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listOrganizations: async (whereActive?: boolean, orderCreatedAt?: ListOrganizationsOrderCreatedAtEnum, orderName?: ListOrganizationsOrderNameEnum, skip?: number, take?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/organizations`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (whereActive !== undefined) {
+                localVarQueryParameter['where.active'] = whereActive;
+            }
+
+            if (orderCreatedAt !== undefined) {
+                localVarQueryParameter['order.createdAt'] = orderCreatedAt;
+            }
+
+            if (orderName !== undefined) {
+                localVarQueryParameter['order.name'] = orderName;
+            }
+
+            if (skip !== undefined) {
+                localVarQueryParameter['skip'] = skip;
+            }
+
+            if (take !== undefined) {
+                localVarQueryParameter['take'] = take;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        removeOrganization: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('removeOrganization', 'id', id)
+            const localVarPath = `/api/organizations/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {UpdateOrganizationDto} updateOrganizationDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateOrganization: async (id: string, updateOrganizationDto: UpdateOrganizationDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('updateOrganization', 'id', id)
+            // verify required parameter 'updateOrganizationDto' is not null or undefined
+            assertParamExists('updateOrganization', 'updateOrganizationDto', updateOrganizationDto)
+            const localVarPath = `/api/organizations/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateOrganizationDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * OrganizationsApi - functional programming interface
+ * @export
+ */
+export const OrganizationsApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = OrganizationsApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @param {CreateOrganizationDto} createOrganizationDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createOrganization(createOrganizationDto: CreateOrganizationDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganizationDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createOrganization(createOrganizationDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrganizationsApi.createOrganization']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getOrganization(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganizationDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getOrganization(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrganizationsApi.getOrganization']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {boolean} [whereActive] 
+         * @param {ListOrganizationsOrderCreatedAtEnum} [orderCreatedAt] 
+         * @param {ListOrganizationsOrderNameEnum} [orderName] 
+         * @param {number} [skip] 
+         * @param {number} [take] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listOrganizations(whereActive?: boolean, orderCreatedAt?: ListOrganizationsOrderCreatedAtEnum, orderName?: ListOrganizationsOrderNameEnum, skip?: number, take?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganizationListDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listOrganizations(whereActive, orderCreatedAt, orderName, skip, take, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrganizationsApi.listOrganizations']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async removeOrganization(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.removeOrganization(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrganizationsApi.removeOrganization']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} id 
+         * @param {UpdateOrganizationDto} updateOrganizationDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateOrganization(id: string, updateOrganizationDto: UpdateOrganizationDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganizationDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateOrganization(id, updateOrganizationDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrganizationsApi.updateOrganization']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * OrganizationsApi - factory interface
+ * @export
+ */
+export const OrganizationsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = OrganizationsApiFp(configuration)
+    return {
+        /**
+         * 
+         * @param {OrganizationsApiCreateOrganizationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createOrganization(requestParameters: OrganizationsApiCreateOrganizationRequest, options?: RawAxiosRequestConfig): AxiosPromise<OrganizationDto> {
+            return localVarFp.createOrganization(requestParameters.createOrganizationDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {OrganizationsApiGetOrganizationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getOrganization(requestParameters: OrganizationsApiGetOrganizationRequest, options?: RawAxiosRequestConfig): AxiosPromise<OrganizationDto> {
+            return localVarFp.getOrganization(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {OrganizationsApiListOrganizationsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listOrganizations(requestParameters: OrganizationsApiListOrganizationsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<OrganizationListDto> {
+            return localVarFp.listOrganizations(requestParameters.whereActive, requestParameters.orderCreatedAt, requestParameters.orderName, requestParameters.skip, requestParameters.take, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {OrganizationsApiRemoveOrganizationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        removeOrganization(requestParameters: OrganizationsApiRemoveOrganizationRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.removeOrganization(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {OrganizationsApiUpdateOrganizationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateOrganization(requestParameters: OrganizationsApiUpdateOrganizationRequest, options?: RawAxiosRequestConfig): AxiosPromise<OrganizationDto> {
+            return localVarFp.updateOrganization(requestParameters.id, requestParameters.updateOrganizationDto, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for createOrganization operation in OrganizationsApi.
+ * @export
+ * @interface OrganizationsApiCreateOrganizationRequest
+ */
+export interface OrganizationsApiCreateOrganizationRequest {
+    /**
+     * 
+     * @type {CreateOrganizationDto}
+     * @memberof OrganizationsApiCreateOrganization
+     */
+    readonly createOrganizationDto: CreateOrganizationDto
+}
+
+/**
+ * Request parameters for getOrganization operation in OrganizationsApi.
+ * @export
+ * @interface OrganizationsApiGetOrganizationRequest
+ */
+export interface OrganizationsApiGetOrganizationRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationsApiGetOrganization
+     */
+    readonly id: string
+}
+
+/**
+ * Request parameters for listOrganizations operation in OrganizationsApi.
+ * @export
+ * @interface OrganizationsApiListOrganizationsRequest
+ */
+export interface OrganizationsApiListOrganizationsRequest {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof OrganizationsApiListOrganizations
+     */
+    readonly whereActive?: boolean
+
+    /**
+     * 
+     * @type {'asc' | 'desc'}
+     * @memberof OrganizationsApiListOrganizations
+     */
+    readonly orderCreatedAt?: ListOrganizationsOrderCreatedAtEnum
+
+    /**
+     * 
+     * @type {'asc' | 'desc'}
+     * @memberof OrganizationsApiListOrganizations
+     */
+    readonly orderName?: ListOrganizationsOrderNameEnum
+
+    /**
+     * 
+     * @type {number}
+     * @memberof OrganizationsApiListOrganizations
+     */
+    readonly skip?: number
+
+    /**
+     * 
+     * @type {number}
+     * @memberof OrganizationsApiListOrganizations
+     */
+    readonly take?: number
+}
+
+/**
+ * Request parameters for removeOrganization operation in OrganizationsApi.
+ * @export
+ * @interface OrganizationsApiRemoveOrganizationRequest
+ */
+export interface OrganizationsApiRemoveOrganizationRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationsApiRemoveOrganization
+     */
+    readonly id: string
+}
+
+/**
+ * Request parameters for updateOrganization operation in OrganizationsApi.
+ * @export
+ * @interface OrganizationsApiUpdateOrganizationRequest
+ */
+export interface OrganizationsApiUpdateOrganizationRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof OrganizationsApiUpdateOrganization
+     */
+    readonly id: string
+
+    /**
+     * 
+     * @type {UpdateOrganizationDto}
+     * @memberof OrganizationsApiUpdateOrganization
+     */
+    readonly updateOrganizationDto: UpdateOrganizationDto
+}
+
+/**
+ * OrganizationsApi - object-oriented interface
+ * @export
+ * @class OrganizationsApi
+ * @extends {BaseAPI}
+ */
+export class OrganizationsApi extends BaseAPI {
+    /**
+     * 
+     * @param {OrganizationsApiCreateOrganizationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrganizationsApi
+     */
+    public createOrganization(requestParameters: OrganizationsApiCreateOrganizationRequest, options?: RawAxiosRequestConfig) {
+        return OrganizationsApiFp(this.configuration).createOrganization(requestParameters.createOrganizationDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {OrganizationsApiGetOrganizationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrganizationsApi
+     */
+    public getOrganization(requestParameters: OrganizationsApiGetOrganizationRequest, options?: RawAxiosRequestConfig) {
+        return OrganizationsApiFp(this.configuration).getOrganization(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {OrganizationsApiListOrganizationsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrganizationsApi
+     */
+    public listOrganizations(requestParameters: OrganizationsApiListOrganizationsRequest = {}, options?: RawAxiosRequestConfig) {
+        return OrganizationsApiFp(this.configuration).listOrganizations(requestParameters.whereActive, requestParameters.orderCreatedAt, requestParameters.orderName, requestParameters.skip, requestParameters.take, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {OrganizationsApiRemoveOrganizationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrganizationsApi
+     */
+    public removeOrganization(requestParameters: OrganizationsApiRemoveOrganizationRequest, options?: RawAxiosRequestConfig) {
+        return OrganizationsApiFp(this.configuration).removeOrganization(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {OrganizationsApiUpdateOrganizationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrganizationsApi
+     */
+    public updateOrganization(requestParameters: OrganizationsApiUpdateOrganizationRequest, options?: RawAxiosRequestConfig) {
+        return OrganizationsApiFp(this.configuration).updateOrganization(requestParameters.id, requestParameters.updateOrganizationDto, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+/**
+ * @export
+ */
+export const ListOrganizationsOrderCreatedAtEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type ListOrganizationsOrderCreatedAtEnum = typeof ListOrganizationsOrderCreatedAtEnum[keyof typeof ListOrganizationsOrderCreatedAtEnum];
+/**
+ * @export
+ */
+export const ListOrganizationsOrderNameEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type ListOrganizationsOrderNameEnum = typeof ListOrganizationsOrderNameEnum[keyof typeof ListOrganizationsOrderNameEnum];
 
 
