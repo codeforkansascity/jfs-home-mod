@@ -113,7 +113,7 @@ const formatDate = (dateString: string) => {
                   {{ app.status.replace('_', ' ').toUpperCase() }}
                 </CBadge>
               </CTableDataCell>
-              <CTableDataCell>{{ formatDate(app.submittedAt || app.createdAt) }}</CTableDataCell>
+              <CTableDataCell>{{ formatDate(app.createdAt) }}</CTableDataCell>
               <CTableDataCell>{{ app.organizations?.length || 0 }}</CTableDataCell>
             </CTableRow>
           </CTableBody>

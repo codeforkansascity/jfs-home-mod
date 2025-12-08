@@ -143,18 +143,6 @@ export interface ApplicationDto {
      * @memberof ApplicationDto
      */
     'organizations'?: Array<OrganizationDto>;
-    /**
-     * 
-     * @type {string}
-     * @memberof ApplicationDto
-     */
-    'submittedAt'?: string;
-    /**
-     * 
-     * @type {string}
-     * @memberof ApplicationDto
-     */
-    'submittedIp'?: string;
 }
 
 export const ApplicationDtoHomeOwnershipEnum = {
@@ -191,6 +179,83 @@ export interface ApplicationListDto {
      * @memberof ApplicationListDto
      */
     'total': number;
+}
+/**
+ * 
+ * @export
+ * @interface CheckHealth200Response
+ */
+export interface CheckHealth200Response {
+    /**
+     * 
+     * @type {string}
+     * @memberof CheckHealth200Response
+     */
+    'status'?: string;
+    /**
+     * 
+     * @type {{ [key: string]: CheckHealth200ResponseInfoValue; }}
+     * @memberof CheckHealth200Response
+     */
+    'info'?: { [key: string]: CheckHealth200ResponseInfoValue; } | null;
+    /**
+     * 
+     * @type {{ [key: string]: CheckHealth200ResponseInfoValue; }}
+     * @memberof CheckHealth200Response
+     */
+    'error'?: { [key: string]: CheckHealth200ResponseInfoValue; } | null;
+    /**
+     * 
+     * @type {{ [key: string]: CheckHealth200ResponseInfoValue; }}
+     * @memberof CheckHealth200Response
+     */
+    'details'?: { [key: string]: CheckHealth200ResponseInfoValue; };
+}
+/**
+ * 
+ * @export
+ * @interface CheckHealth200ResponseInfoValue
+ */
+export interface CheckHealth200ResponseInfoValue {
+    [key: string]: any;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof CheckHealth200ResponseInfoValue
+     */
+    'status': string;
+}
+/**
+ * 
+ * @export
+ * @interface CheckHealth503Response
+ */
+export interface CheckHealth503Response {
+    /**
+     * 
+     * @type {string}
+     * @memberof CheckHealth503Response
+     */
+    'status'?: string;
+    /**
+     * 
+     * @type {{ [key: string]: CheckHealth200ResponseInfoValue; }}
+     * @memberof CheckHealth503Response
+     */
+    'info'?: { [key: string]: CheckHealth200ResponseInfoValue; } | null;
+    /**
+     * 
+     * @type {{ [key: string]: CheckHealth200ResponseInfoValue; }}
+     * @memberof CheckHealth503Response
+     */
+    'error'?: { [key: string]: CheckHealth200ResponseInfoValue; } | null;
+    /**
+     * 
+     * @type {{ [key: string]: CheckHealth200ResponseInfoValue; }}
+     * @memberof CheckHealth503Response
+     */
+    'details'?: { [key: string]: CheckHealth200ResponseInfoValue; };
 }
 /**
  * 
@@ -357,7 +422,7 @@ export interface CreateOrganizationDto {
      * @type {boolean}
      * @memberof CreateOrganizationDto
      */
-    'active'?: boolean;
+    'isActive'?: boolean;
     /**
      * 
      * @type {Array<string>}
@@ -549,7 +614,7 @@ export interface OrganizationDto {
      * @type {boolean}
      * @memberof OrganizationDto
      */
-    'active': boolean;
+    'isActive': boolean;
     /**
      * 
      * @type {Array<string>}
@@ -824,7 +889,7 @@ export interface UpdateOrganizationDto {
      * @type {boolean}
      * @memberof UpdateOrganizationDto
      */
-    'active'?: boolean;
+    'isActive'?: boolean;
     /**
      * 
      * @type {Array<string>}
@@ -1033,15 +1098,14 @@ export const ApplicationsApiAxiosParamCreator = function (configuration?: Config
         },
         /**
          * 
-         * @param {ListApplicationsWhereStatusEnum} [whereStatus] 
-         * @param {ListApplicationsOrderSubmittedAtEnum} [orderSubmittedAt] 
          * @param {ListApplicationsOrderCreatedAtEnum} [orderCreatedAt] 
          * @param {number} [skip] 
          * @param {number} [take] 
+         * @param {ListApplicationsStatusEnum} [status] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listApplications: async (whereStatus?: ListApplicationsWhereStatusEnum, orderSubmittedAt?: ListApplicationsOrderSubmittedAtEnum, orderCreatedAt?: ListApplicationsOrderCreatedAtEnum, skip?: number, take?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        listApplications: async (orderCreatedAt?: ListApplicationsOrderCreatedAtEnum, skip?: number, take?: number, status?: ListApplicationsStatusEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/applications`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1058,14 +1122,6 @@ export const ApplicationsApiAxiosParamCreator = function (configuration?: Config
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-            if (whereStatus !== undefined) {
-                localVarQueryParameter['where.status'] = whereStatus;
-            }
-
-            if (orderSubmittedAt !== undefined) {
-                localVarQueryParameter['order.submittedAt'] = orderSubmittedAt;
-            }
-
             if (orderCreatedAt !== undefined) {
                 localVarQueryParameter['order.createdAt'] = orderCreatedAt;
             }
@@ -1076,6 +1132,10 @@ export const ApplicationsApiAxiosParamCreator = function (configuration?: Config
 
             if (take !== undefined) {
                 localVarQueryParameter['take'] = take;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
             }
 
 
@@ -1242,16 +1302,15 @@ export const ApplicationsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @param {ListApplicationsWhereStatusEnum} [whereStatus] 
-         * @param {ListApplicationsOrderSubmittedAtEnum} [orderSubmittedAt] 
          * @param {ListApplicationsOrderCreatedAtEnum} [orderCreatedAt] 
          * @param {number} [skip] 
          * @param {number} [take] 
+         * @param {ListApplicationsStatusEnum} [status] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async listApplications(whereStatus?: ListApplicationsWhereStatusEnum, orderSubmittedAt?: ListApplicationsOrderSubmittedAtEnum, orderCreatedAt?: ListApplicationsOrderCreatedAtEnum, skip?: number, take?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApplicationListDto>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.listApplications(whereStatus, orderSubmittedAt, orderCreatedAt, skip, take, options);
+        async listApplications(orderCreatedAt?: ListApplicationsOrderCreatedAtEnum, skip?: number, take?: number, status?: ListApplicationsStatusEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApplicationListDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listApplications(orderCreatedAt, skip, take, status, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ApplicationsApi.listApplications']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -1328,7 +1387,7 @@ export const ApplicationsApiFactory = function (configuration?: Configuration, b
          * @throws {RequiredError}
          */
         listApplications(requestParameters: ApplicationsApiListApplicationsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ApplicationListDto> {
-            return localVarFp.listApplications(requestParameters.whereStatus, requestParameters.orderSubmittedAt, requestParameters.orderCreatedAt, requestParameters.skip, requestParameters.take, options).then((request) => request(axios, basePath));
+            return localVarFp.listApplications(requestParameters.orderCreatedAt, requestParameters.skip, requestParameters.take, requestParameters.status, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1396,20 +1455,6 @@ export interface ApplicationsApiGetApplicationRequest {
 export interface ApplicationsApiListApplicationsRequest {
     /**
      * 
-     * @type {'submitted' | 'under_review' | 'matched' | 'contacted' | 'completed'}
-     * @memberof ApplicationsApiListApplications
-     */
-    readonly whereStatus?: ListApplicationsWhereStatusEnum
-
-    /**
-     * 
-     * @type {'asc' | 'desc'}
-     * @memberof ApplicationsApiListApplications
-     */
-    readonly orderSubmittedAt?: ListApplicationsOrderSubmittedAtEnum
-
-    /**
-     * 
      * @type {'asc' | 'desc'}
      * @memberof ApplicationsApiListApplications
      */
@@ -1428,6 +1473,13 @@ export interface ApplicationsApiListApplicationsRequest {
      * @memberof ApplicationsApiListApplications
      */
     readonly take?: number
+
+    /**
+     * 
+     * @type {'submitted' | 'under_review' | 'matched' | 'contacted' | 'completed'}
+     * @memberof ApplicationsApiListApplications
+     */
+    readonly status?: ListApplicationsStatusEnum
 }
 
 /**
@@ -1516,7 +1568,7 @@ export class ApplicationsApi extends BaseAPI {
      * @memberof ApplicationsApi
      */
     public listApplications(requestParameters: ApplicationsApiListApplicationsRequest = {}, options?: RawAxiosRequestConfig) {
-        return ApplicationsApiFp(this.configuration).listApplications(requestParameters.whereStatus, requestParameters.orderSubmittedAt, requestParameters.orderCreatedAt, requestParameters.skip, requestParameters.take, options).then((request) => request(this.axios, this.basePath));
+        return ApplicationsApiFp(this.configuration).listApplications(requestParameters.orderCreatedAt, requestParameters.skip, requestParameters.take, requestParameters.status, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1556,30 +1608,22 @@ export class ApplicationsApi extends BaseAPI {
 /**
  * @export
  */
-export const ListApplicationsWhereStatusEnum = {
+export const ListApplicationsOrderCreatedAtEnum = {
+    Asc: 'asc',
+    Desc: 'desc'
+} as const;
+export type ListApplicationsOrderCreatedAtEnum = typeof ListApplicationsOrderCreatedAtEnum[keyof typeof ListApplicationsOrderCreatedAtEnum];
+/**
+ * @export
+ */
+export const ListApplicationsStatusEnum = {
     Submitted: 'submitted',
     UnderReview: 'under_review',
     Matched: 'matched',
     Contacted: 'contacted',
     Completed: 'completed'
 } as const;
-export type ListApplicationsWhereStatusEnum = typeof ListApplicationsWhereStatusEnum[keyof typeof ListApplicationsWhereStatusEnum];
-/**
- * @export
- */
-export const ListApplicationsOrderSubmittedAtEnum = {
-    Asc: 'asc',
-    Desc: 'desc'
-} as const;
-export type ListApplicationsOrderSubmittedAtEnum = typeof ListApplicationsOrderSubmittedAtEnum[keyof typeof ListApplicationsOrderSubmittedAtEnum];
-/**
- * @export
- */
-export const ListApplicationsOrderCreatedAtEnum = {
-    Asc: 'asc',
-    Desc: 'desc'
-} as const;
-export type ListApplicationsOrderCreatedAtEnum = typeof ListApplicationsOrderCreatedAtEnum[keyof typeof ListApplicationsOrderCreatedAtEnum];
+export type ListApplicationsStatusEnum = typeof ListApplicationsStatusEnum[keyof typeof ListApplicationsStatusEnum];
 
 
 /**
@@ -2813,6 +2857,103 @@ export type ListUsersOrderUsernameEnum = typeof ListUsersOrderUsernameEnum[keyof
 
 
 /**
+ * HealthApi - axios parameter creator
+ * @export
+ */
+export const HealthApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        checkHealth: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/health`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * HealthApi - functional programming interface
+ * @export
+ */
+export const HealthApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = HealthApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async checkHealth(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CheckHealth200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.checkHealth(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HealthApi.checkHealth']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * HealthApi - factory interface
+ * @export
+ */
+export const HealthApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = HealthApiFp(configuration)
+    return {
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        checkHealth(options?: RawAxiosRequestConfig): AxiosPromise<CheckHealth200Response> {
+            return localVarFp.checkHealth(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * HealthApi - object-oriented interface
+ * @export
+ * @class HealthApi
+ * @extends {BaseAPI}
+ */
+export class HealthApi extends BaseAPI {
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HealthApi
+     */
+    public checkHealth(options?: RawAxiosRequestConfig) {
+        return HealthApiFp(this.configuration).checkHealth(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
  * OrganizationsApi - axios parameter creator
  * @export
  */
@@ -2896,15 +3037,15 @@ export const OrganizationsApiAxiosParamCreator = function (configuration?: Confi
         },
         /**
          * 
-         * @param {boolean} [whereActive] 
          * @param {ListOrganizationsOrderCreatedAtEnum} [orderCreatedAt] 
          * @param {ListOrganizationsOrderNameEnum} [orderName] 
          * @param {number} [skip] 
          * @param {number} [take] 
+         * @param {boolean} [isActive] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        listOrganizations: async (whereActive?: boolean, orderCreatedAt?: ListOrganizationsOrderCreatedAtEnum, orderName?: ListOrganizationsOrderNameEnum, skip?: number, take?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        listOrganizations: async (orderCreatedAt?: ListOrganizationsOrderCreatedAtEnum, orderName?: ListOrganizationsOrderNameEnum, skip?: number, take?: number, isActive?: boolean, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/organizations`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -2921,10 +3062,6 @@ export const OrganizationsApiAxiosParamCreator = function (configuration?: Confi
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
-            if (whereActive !== undefined) {
-                localVarQueryParameter['where.active'] = whereActive;
-            }
-
             if (orderCreatedAt !== undefined) {
                 localVarQueryParameter['order.createdAt'] = orderCreatedAt;
             }
@@ -2939,6 +3076,10 @@ export const OrganizationsApiAxiosParamCreator = function (configuration?: Confi
 
             if (take !== undefined) {
                 localVarQueryParameter['take'] = take;
+            }
+
+            if (isActive !== undefined) {
+                localVarQueryParameter['isActive'] = isActive;
             }
 
 
@@ -3068,16 +3209,16 @@ export const OrganizationsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @param {boolean} [whereActive] 
          * @param {ListOrganizationsOrderCreatedAtEnum} [orderCreatedAt] 
          * @param {ListOrganizationsOrderNameEnum} [orderName] 
          * @param {number} [skip] 
          * @param {number} [take] 
+         * @param {boolean} [isActive] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async listOrganizations(whereActive?: boolean, orderCreatedAt?: ListOrganizationsOrderCreatedAtEnum, orderName?: ListOrganizationsOrderNameEnum, skip?: number, take?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganizationListDto>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.listOrganizations(whereActive, orderCreatedAt, orderName, skip, take, options);
+        async listOrganizations(orderCreatedAt?: ListOrganizationsOrderCreatedAtEnum, orderName?: ListOrganizationsOrderNameEnum, skip?: number, take?: number, isActive?: boolean, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrganizationListDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listOrganizations(orderCreatedAt, orderName, skip, take, isActive, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['OrganizationsApi.listOrganizations']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -3142,7 +3283,7 @@ export const OrganizationsApiFactory = function (configuration?: Configuration, 
          * @throws {RequiredError}
          */
         listOrganizations(requestParameters: OrganizationsApiListOrganizationsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<OrganizationListDto> {
-            return localVarFp.listOrganizations(requestParameters.whereActive, requestParameters.orderCreatedAt, requestParameters.orderName, requestParameters.skip, requestParameters.take, options).then((request) => request(axios, basePath));
+            return localVarFp.listOrganizations(requestParameters.orderCreatedAt, requestParameters.orderName, requestParameters.skip, requestParameters.take, requestParameters.isActive, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -3201,13 +3342,6 @@ export interface OrganizationsApiGetOrganizationRequest {
 export interface OrganizationsApiListOrganizationsRequest {
     /**
      * 
-     * @type {boolean}
-     * @memberof OrganizationsApiListOrganizations
-     */
-    readonly whereActive?: boolean
-
-    /**
-     * 
      * @type {'asc' | 'desc'}
      * @memberof OrganizationsApiListOrganizations
      */
@@ -3233,6 +3367,13 @@ export interface OrganizationsApiListOrganizationsRequest {
      * @memberof OrganizationsApiListOrganizations
      */
     readonly take?: number
+
+    /**
+     * 
+     * @type {boolean}
+     * @memberof OrganizationsApiListOrganizations
+     */
+    readonly isActive?: boolean
 }
 
 /**
@@ -3307,7 +3448,7 @@ export class OrganizationsApi extends BaseAPI {
      * @memberof OrganizationsApi
      */
     public listOrganizations(requestParameters: OrganizationsApiListOrganizationsRequest = {}, options?: RawAxiosRequestConfig) {
-        return OrganizationsApiFp(this.configuration).listOrganizations(requestParameters.whereActive, requestParameters.orderCreatedAt, requestParameters.orderName, requestParameters.skip, requestParameters.take, options).then((request) => request(this.axios, this.basePath));
+        return OrganizationsApiFp(this.configuration).listOrganizations(requestParameters.orderCreatedAt, requestParameters.orderName, requestParameters.skip, requestParameters.take, requestParameters.isActive, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

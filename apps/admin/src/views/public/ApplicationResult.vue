@@ -70,7 +70,7 @@ function printPage() {
 
                 <div class="mb-4">
                   <p><strong>Application ID:</strong> {{ application.id }}</p>
-                  <p><strong>Submitted:</strong> {{ new Date(application.submittedAt || '').toLocaleString() }}</p>
+                  <p><strong>Submitted:</strong> {{ new Date(application.createdAt || '').toLocaleString() }}</p>
                   <p class="mb-0">
                     <strong>Status:</strong>
                     <span class="badge bg-primary ms-2">{{ application.status }}</span>

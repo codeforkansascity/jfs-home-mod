@@ -1,19 +1,20 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { TerminusModule } from '@nestjs/terminus';
 import { GracefulShutdownModule } from 'nestjs-graceful-shutdown';
-import { ApplicationsModule } from '../applications';
-import { AuthModule } from '../auth';
+import { ApplicationsApiModule } from 'src/applications';
+import { AuthApiModule, AuthCommandModule } from '../auth';
 import { DatabaseModule } from '../database';
 import { StorageModule } from '../storage';
 import appConfig from './app.config';
 import { HealthController } from './health.controller';
+import { RequestLoggerMiddleware } from './request-logger.middleware';
 import { TimeoutInterceptor } from './timeout.interceptor';
 
 @Module({
   imports: [
-    // Infrastructure modules
+    // Infrastructure
     ConfigModule.forRoot({ load: [appConfig] }),
     DatabaseModule.forRoot(),
     StorageModule.forRootAsync({
@@ -21,38 +22,39 @@ import { TimeoutInterceptor } from './timeout.interceptor';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => config.getOrThrow('STORAGE')
     }),
+    GracefulShutdownModule.forRoot(),
     TerminusModule.forRoot(),
 
-    // Feature modules
-    AuthModule,
-    ApplicationsModule,
-  ],
-  exports: [
-    ConfigModule,
-    DatabaseModule,
-    StorageModule,
-    TerminusModule,
-    AuthModule,
-    ApplicationsModule,
-  ]
-})
-class AppCoreModule { }
-
-@Module({
-  imports: [AppCoreModule]
-})
-export class AppCliModule { }
-
-@Module({
-  imports: [
-    GracefulShutdownModule.forRoot(),
-    AppCoreModule,
+    // Features
+    AuthApiModule,
+    ApplicationsApiModule,
   ],
   controllers: [
-    HealthController,
+    HealthController
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: TimeoutInterceptor }
-  ],
+  ]
 })
-export class AppModule { }
+export class AppModule {
+  public configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(RequestLoggerMiddleware).forRoutes('*');
+  }
+}
+
+@Module({
+  imports: [
+    // Infrastructure
+    ConfigModule.forRoot({ load: [appConfig] }),
+    DatabaseModule.forRoot(),
+    StorageModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => config.getOrThrow('STORAGE')
+    }),
+
+    // Commands
+    AuthCommandModule,
+  ]
+})
+export class AppCommandModule { }

@@ -29,7 +29,7 @@ const form = reactive({
   phone: '',
   website: '',
   logoUrl: '',
-  active: true,
+  isActive: true,
   serviceTypes: [] as string[],
   maxIncome: undefined as number | undefined,
   serviceArea: ''
@@ -48,7 +48,7 @@ whenever(() => id, async (_id) => {
     form.phone = org.phone;
     form.website = org.website || '';
     form.logoUrl = org.logoUrl || '';
-    form.active = org.active;
+    form.isActive = org.isActive;
     form.serviceTypes = org.serviceTypes || [];
     form.maxIncome = org.maxIncome;
     form.serviceArea = org.serviceArea || '';
@@ -208,7 +208,7 @@ const onDelete = async () => {
               </div>
 
               <CFormCheck
-                v-model="form.active"
+                v-model="form.isActive"
                 label="Active"
                 class="mb-4"
               />

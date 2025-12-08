@@ -1,19 +1,14 @@
-import { NestFactory } from '@nestjs/core';
 import { DataSource } from 'typeorm';
-import { AppCliModule } from './app';
-
+import config from './app/app.config';
+import migrations from './migrations';
 /**
- * Exports the DataSource instance from the Nest app. This is used by the typeorm cli, generally to generate migrations.
+ * Creates a data source based on the app config. This is used by the typeorm cli, generally to generate migrations.
  */
-
 async function buildDataSource() {
-  const app = await NestFactory.create(AppCliModule, { logger: false });
-  const dataSource = app.get(DataSource);
-
-  // Nest automatically initializes the data source. Destroy the connection before passing it to the CLI.
-  await dataSource.destroy();
-
-  return dataSource;
+  return new DataSource({
+    ...config().DATA_SOURCE,
+    entities: [__dirname + '/**/*.entity{.ts,.js}'],
+    migrations
+  });
 }
-
 export default buildDataSource();

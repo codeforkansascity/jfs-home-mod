@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { ListDto } from '../common/list.dto';
 import { OrganizationDto } from './organization.dto';
+import { ApplicationStatus } from './application-status.enum';
 
 export class HouseholdMemberDto {
   @ApiProperty()
@@ -55,8 +56,8 @@ export class ApplicationDto {
   @ApiProperty()
   public householdCount: number;
 
-  @ApiPropertyOptional({ type: [HouseholdMemberDto] })
-  public householdMembers?: HouseholdMemberDto[];
+  @ApiPropertyOptional({ type: HouseholdMemberDto, isArray: true })
+  public householdMembers?: Array<HouseholdMemberDto>;
 
   @ApiProperty()
   public street: string;
@@ -73,17 +74,11 @@ export class ApplicationDto {
   @ApiProperty()
   public zip: string;
 
-  @ApiProperty({ enum: ['submitted', 'under_review', 'matched', 'contacted', 'completed'] })
+  @ApiProperty({ enum: ApplicationStatus })
   public status: string;
 
-  @ApiPropertyOptional({ type: [OrganizationDto] })
-  public organizations?: OrganizationDto[];
-
-  @ApiPropertyOptional()
-  public submittedAt?: string;
-
-  @ApiPropertyOptional()
-  public submittedIp?: string;
+  @ApiPropertyOptional({ type: OrganizationDto, isArray: true })
+  public organizations?: Array<OrganizationDto>;
 }
 
 export class ApplicationListDto extends ListDto(ApplicationDto) { }
@@ -113,8 +108,8 @@ export class CreateApplicationDto {
   @ApiProperty()
   public householdCount: number;
 
-  @ApiPropertyOptional({ type: [CreateHouseholdMemberDto] })
-  public householdMembers?: CreateHouseholdMemberDto[];
+  @ApiPropertyOptional({ type: CreateHouseholdMemberDto, isArray: true })
+  public householdMembers?: Array<CreateHouseholdMemberDto>;
 
   @ApiProperty()
   public street: string;

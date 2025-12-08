@@ -30,10 +30,10 @@ export class OrganizationDto {
   public website?: string;
 
   @ApiProperty()
-  public active: boolean;
+  public isActive: boolean;
 
-  @ApiPropertyOptional({ type: [String] })
-  public serviceTypes?: string[];
+  @ApiPropertyOptional({ type: String, isArray: true })
+  public serviceTypes?: Array<string>;
 
   @ApiPropertyOptional()
   public maxIncome?: number;
@@ -64,10 +64,10 @@ export class CreateOrganizationDto {
   public website?: string;
 
   @ApiPropertyOptional()
-  public active?: boolean;
+  public isActive?: boolean;
 
-  @ApiPropertyOptional({ type: [String] })
-  public serviceTypes?: string[];
+  @ApiPropertyOptional({ type: String, isArray: true })
+  public serviceTypes?: Array<string>;
 
   @ApiPropertyOptional()
   public maxIncome?: number;

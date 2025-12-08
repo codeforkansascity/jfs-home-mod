@@ -127,18 +127,16 @@ import {
 const configuration = new Configuration();
 const apiInstance = new ApplicationsApi(configuration);
 
-let whereStatus: 'submitted' | 'under_review' | 'matched' | 'contacted' | 'completed'; // (optional) (default to undefined)
-let orderSubmittedAt: 'asc' | 'desc'; // (optional) (default to undefined)
 let orderCreatedAt: 'asc' | 'desc'; // (optional) (default to undefined)
 let skip: number; // (optional) (default to undefined)
 let take: number; // (optional) (default to undefined)
+let status: 'submitted' | 'under_review' | 'matched' | 'contacted' | 'completed'; // (optional) (default to undefined)
 
 const { status, data } = await apiInstance.listApplications(
-    whereStatus,
-    orderSubmittedAt,
     orderCreatedAt,
     skip,
-    take
+    take,
+    status
 );
 ```
 
@@ -146,11 +144,10 @@ const { status, data } = await apiInstance.listApplications(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **whereStatus** | [**&#39;submitted&#39; | &#39;under_review&#39; | &#39;matched&#39; | &#39;contacted&#39; | &#39;completed&#39;**]**Array<&#39;submitted&#39; &#124; &#39;under_review&#39; &#124; &#39;matched&#39; &#124; &#39;contacted&#39; &#124; &#39;completed&#39;>** |  | (optional) defaults to undefined|
-| **orderSubmittedAt** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** |  | (optional) defaults to undefined|
 | **orderCreatedAt** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** |  | (optional) defaults to undefined|
 | **skip** | [**number**] |  | (optional) defaults to undefined|
 | **take** | [**number**] |  | (optional) defaults to undefined|
+| **status** | [**&#39;submitted&#39; | &#39;under_review&#39; | &#39;matched&#39; | &#39;contacted&#39; | &#39;completed&#39;**]**Array<&#39;submitted&#39; &#124; &#39;under_review&#39; &#124; &#39;matched&#39; &#124; &#39;contacted&#39; &#124; &#39;completed&#39;>** |  | (optional) defaults to undefined|
 
 
 ### Return type

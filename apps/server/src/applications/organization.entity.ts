@@ -1,17 +1,15 @@
-import { Column, Entity, ManyToMany } from 'typeorm';
-import { BaseEntity } from '../common';
-import { Application } from './application.entity';
+import { BaseEntity } from "../common";
+import { Column, Entity, ManyToMany } from "typeorm";
+import { Application } from "./application.entity";
+
 
 @Entity()
 export class Organization extends BaseEntity {
   @Column()
   public name: string;
 
-  @Column('text')
+  @Column()
   public description: string;
-
-  @Column({ nullable: true })
-  public logoUrl: string;
 
   @Column()
   public email: string;
@@ -22,11 +20,10 @@ export class Organization extends BaseEntity {
   @Column({ nullable: true })
   public website: string;
 
-  // Matching Criteria
   @Column({ default: true })
-  public active: boolean;
+  public isActive: boolean;
 
-  @Column({ nullable: true, array: true })
+  @Column({ nullable: true, array: true, type: 'varchar' })
   public serviceTypes: Array<string>;
 
   @Column({ type: 'int', nullable: true })
@@ -36,5 +33,5 @@ export class Organization extends BaseEntity {
   public serviceArea: string;
 
   @ManyToMany(() => Application, application => application.organizations)
-  public applications: Application[];
+  public applications: Array<Application>;
 }

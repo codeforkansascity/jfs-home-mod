@@ -126,18 +126,18 @@ import {
 const configuration = new Configuration();
 const apiInstance = new OrganizationsApi(configuration);
 
-let whereActive: boolean; // (optional) (default to undefined)
 let orderCreatedAt: 'asc' | 'desc'; // (optional) (default to undefined)
 let orderName: 'asc' | 'desc'; // (optional) (default to undefined)
 let skip: number; // (optional) (default to undefined)
 let take: number; // (optional) (default to undefined)
+let isActive: boolean; // (optional) (default to undefined)
 
 const { status, data } = await apiInstance.listOrganizations(
-    whereActive,
     orderCreatedAt,
     orderName,
     skip,
-    take
+    take,
+    isActive
 );
 ```
 
@@ -145,11 +145,11 @@ const { status, data } = await apiInstance.listOrganizations(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **whereActive** | [**boolean**] |  | (optional) defaults to undefined|
 | **orderCreatedAt** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** |  | (optional) defaults to undefined|
 | **orderName** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** |  | (optional) defaults to undefined|
 | **skip** | [**number**] |  | (optional) defaults to undefined|
 | **take** | [**number**] |  | (optional) defaults to undefined|
+| **isActive** | [**boolean**] |  | (optional) defaults to undefined|
 
 
 ### Return type

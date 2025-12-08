@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **email** | **string** |  | [default to undefined]
 **phone** | **string** |  | [default to undefined]
 **website** | **string** |  | [optional] [default to undefined]
-**active** | **boolean** |  | [optional] [default to undefined]
+**isActive** | **boolean** |  | [optional] [default to undefined]
 **serviceTypes** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 **maxIncome** | **number** |  | [optional] [default to undefined]
 **serviceArea** | **string** |  | [optional] [default to undefined]
@@ -28,7 +28,7 @@ const instance: CreateOrganizationDto = {
     email,
     phone,
     website,
-    active,
+    isActive,
     serviceTypes,
     maxIncome,
     serviceArea,

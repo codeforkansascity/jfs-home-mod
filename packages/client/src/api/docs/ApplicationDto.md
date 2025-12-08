@@ -24,8 +24,6 @@ Name | Type | Description | Notes
 **zip** | **string** |  | [default to undefined]
 **status** | **string** |  | [default to undefined]
 **organizations** | [**Array&lt;OrganizationDto&gt;**](OrganizationDto.md) |  | [optional] [default to undefined]
-**submittedAt** | **string** |  | [optional] [default to undefined]
-**submittedIp** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -52,8 +50,6 @@ const instance: ApplicationDto = {
     zip,
     status,
     organizations,
-    submittedAt,
-    submittedIp,
 };
 ```
 

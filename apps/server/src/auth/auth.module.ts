@@ -29,8 +29,23 @@ import { CreateUserCommand } from "./create-user.command";
       useFactory: (config: ConfigService<AppConfig>) => config.getOrThrow('JWT')
     }),
   ],
-  controllers: [AuthController, UserController, RoleController],
-  providers: [AuthService, UserService, LocalStrategy, JwtStrategy, RoleService, PermissionService, CreateUserCommand],
+  providers: [AuthService, UserService, LocalStrategy, JwtStrategy, RoleService, PermissionService],
   exports: [AuthService, UserService, RoleService, PermissionService, JwtModule]
 })
 export class AuthModule { }
+
+@Module({
+  imports: [
+    AuthModule,
+  ],
+  controllers: [AuthController, UserController, RoleController],
+})
+export class AuthApiModule { }
+
+@Module({
+  imports: [
+    AuthModule,
+  ],
+  providers: [CreateUserCommand]
+})
+export class AuthCommandModule { }

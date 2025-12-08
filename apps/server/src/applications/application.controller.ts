@@ -1,9 +1,9 @@
-import { Body, Controller, Delete, Get, Ip, Param, Patch, Post, Query } from '@nestjs/common';
-import { ApiTags, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { ApiBearerAuth, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Authorize } from '../auth/authorize.decorator';
 import { unflatten } from '../common';
+import { ApplicationDto, ApplicationListDto, CreateApplicationDto, UpdateApplicationDto } from './application.dto';
 import { ApplicationService } from './application.service';
-import { CreateApplicationDto, UpdateApplicationDto, ApplicationDto, ApplicationListDto } from './application.dto';
 
 @Controller('applications')
 @ApiTags('Applications')
@@ -14,9 +14,8 @@ export class ApplicationController {
   @ApiResponse({ status: 201, type: ApplicationDto })
   async create(
     @Body() dto: CreateApplicationDto,
-    @Ip() ip: string
   ): Promise<ApplicationDto> {
-    return await this.applicationService.create(dto, ip);
+    return await this.applicationService.create(dto);
   }
 
   @Get(':id')
@@ -32,13 +31,12 @@ export class ApplicationController {
   @ApiQuery({ name: 'take', type: 'number', required: false })
   @ApiQuery({ name: 'skip', type: 'number', required: false })
   @ApiQuery({ name: 'order.createdAt', enum: ['asc', 'desc'], required: false })
-  @ApiQuery({ name: 'order.submittedAt', enum: ['asc', 'desc'], required: false })
   @ApiResponse({ status: 200, type: ApplicationListDto })
   async list(@Query() query): Promise<ApplicationListDto> {
     const {
       skip = 0,
       take = 50,
-      order = { submittedAt: 'desc' },
+      order = { createdAt: 'desc' },
       ...where
     } = unflatten(query);
     return await this.applicationService.list({ where, order, take, skip });

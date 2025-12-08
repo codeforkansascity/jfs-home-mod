@@ -6,11 +6,15 @@ docs/ApplicationDto.md
 docs/ApplicationListDto.md
 docs/ApplicationsApi.md
 docs/AuthApi.md
+docs/CheckHealth200Response.md
+docs/CheckHealth200ResponseInfoValue.md
+docs/CheckHealth503Response.md
 docs/CreateApplicationDto.md
 docs/CreateHouseholdMemberDto.md
 docs/CreateOrganizationDto.md
 docs/CreateRoleDto.md
 docs/CreateUserDto.md
+docs/HealthApi.md
 docs/HouseholdMemberDto.md
 docs/LoginResponseDto.md
 docs/LoginWithPasswordDto.md

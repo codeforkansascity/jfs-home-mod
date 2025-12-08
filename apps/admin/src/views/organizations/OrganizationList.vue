@@ -83,8 +83,8 @@ const navigateToOrganization = (id: string) => {
               <CTableDataCell>{{ org.phone }}</CTableDataCell>
               <CTableDataCell>{{ org.serviceArea || '-' }}</CTableDataCell>
               <CTableDataCell>
-                <CBadge :color="org.active ? 'success' : 'secondary'">
-                  {{ org.active ? 'Active' : 'Inactive' }}
+                <CBadge :color="org.isActive ? 'success' : 'secondary'">
+                  {{ org.isActive ? 'Active' : 'Inactive' }}
                 </CBadge>
               </CTableDataCell>
               <CTableDataCell>{{ new Date(org.createdAt).toLocaleDateString() }}</CTableDataCell>

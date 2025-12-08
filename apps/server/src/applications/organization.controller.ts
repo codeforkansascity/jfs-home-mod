@@ -13,7 +13,7 @@ export class OrganizationController {
   @Get()
   @Authorize('organizations.read')
   @ApiBearerAuth()
-  @ApiQuery({ name: 'active', type: 'boolean', required: false })
+  @ApiQuery({ name: 'isActive', type: 'boolean', required: false })
   @ApiQuery({ name: 'take', type: 'number', required: false })
   @ApiQuery({ name: 'skip', type: 'number', required: false })
   @ApiQuery({ name: 'order.name', enum: ['asc', 'desc'], required: false })

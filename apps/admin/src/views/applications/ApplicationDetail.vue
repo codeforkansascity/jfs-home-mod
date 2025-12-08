@@ -136,7 +136,7 @@ const getStatusColor = (status: string) => {
               </CRow>
               <CRow class="mb-2">
                 <CCol :sm="3"><strong>Submitted:</strong></CCol>
-                <CCol>{{ new Date(application.submittedAt || application.createdAt).toLocaleString() }}</CCol>
+                <CCol>{{ new Date(application.createdAt).toLocaleString() }}</CCol>
               </CRow>
             </CCardBody>
           </CCard>

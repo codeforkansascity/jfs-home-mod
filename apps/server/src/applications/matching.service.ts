@@ -23,7 +23,7 @@ export class MatchingService {
   async matchApplication(application: Application): Promise<Organization[]> {
     // Get all active organizations
     const organizations = await this.organizationRepository.find({
-      where: { active: true }
+      where: { isActive: true }
     });
 
     // Score each organization
